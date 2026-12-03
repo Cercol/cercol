@@ -6,9 +6,16 @@ import 'mm-design/tokens/spacing.css'
 import './i18n'
 import './index.css'
 import App from './App.jsx'
+import { keepPrerendered } from './lib/keepPrerendered'
 
-createRoot(document.getElementById('root')).render(
+const mount = (el) => createRoot(el).render(
   <StrictMode>
     <App />
   </StrictMode>,
 )
+
+const root = document.getElementById('root')
+if (root) {
+  if (root.firstElementChild) keepPrerendered(root, mount)
+  else mount(root)
+}
