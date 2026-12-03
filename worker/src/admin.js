@@ -346,7 +346,7 @@ export async function runJob(env, request, name) {
   const urls = u.searchParams.get('urls')?.split(',').filter(Boolean)
   const t0 = Date.now()
   try {
-    const result = await fn(env, ['weekly-digest', 'daily-brief'].includes(name) ? { send: !dry } : { dryRun: dry, urls })
+    const result = await fn(env, ['weekly-digest', 'daily-brief', 'seo-demand'].includes(name) ? { send: !dry } : { dryRun: dry, urls })
     return Response.json({ job: name, dry_run: dry, ms: Date.now() - t0, result })
   } catch (e) {
     return Response.json({ job: name, dry_run: dry, ms: Date.now() - t0, error: e.message }, { status: 500 })
