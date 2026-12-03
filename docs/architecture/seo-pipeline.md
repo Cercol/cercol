@@ -676,6 +676,14 @@ mechanical audit was clean. With the answer remembered, a pass turns
 that line into a copy question instead, and the 04:00 brief pays one
 extra KV get to read it.
 
+Since 2026-12-03 the server also drops funnel events posted from the large
+hosting networks (`HOSTING_ASN` in `worker/src/writes.js`), by the network
+Cloudflare reports for the request. The wait for a sign of a person halved
+the visitor count where Search Console predicted a sevenfold drop: 631 of
+672 readers in the following 16 days still saw one page and left, at the
+same rate at every hour. This breaks the visitors, article-reads and
+test-starts series again on this date. Nothing about the request is stored.
+
 Since 2026-12-03 neither a language gap nor a translated article Google
 declined ("crawled" or "discovered", "currently not indexed", no rival
 canonical) is a line on the operator's list. Every one of those audited

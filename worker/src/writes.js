@@ -49,9 +49,46 @@ const AUTOMATED_UA = [
   'curl/', 'wget', 'python-requests', 'go-http-client', 'httpx', 'axios',
 ]
 
+/**
+ * Networks that rent servers, not home or mobile connections. A renderer
+ * with an ordinary browser user agent names itself nowhere, and the
+ * client-side wait for a sign of a person (whenEngaged in src/lib/api.js)
+ * lets through anything that scrolls or simply stays fifteen seconds: over
+ * the 16 days to 2026-12-03, 631 of 672 article readers saw one page and
+ * left, arriving at the same rate at every hour of the day (146 between
+ * 00:00 and 04:00 UTC, 134 between 12:00 and 16:00), against roughly 140
+ * Search Console clicks in the same days. Of the 41 who opened a second
+ * page, 10 started a test. People do not read from a cloud region.
+ *
+ * Cloudflare, Akamai and Fastly are deliberately absent: iCloud Private
+ * Relay exits through them, and those are real Safari readers.
+ *
+ * ponytail: a fixed list of the large hosts, chosen without seeing which
+ * networks the single-page readers come from (nothing stores it). If the
+ * flat hourly rate survives this, log request.cf.asOrganization for a day
+ * and extend the list from what it shows.
+ */
+const HOSTING_ASN = new Set([
+  16509, 14618,   // Amazon
+  396982,         // Google Cloud
+  8075,           // Microsoft Azure
+  16276,          // OVH
+  24940,          // Hetzner
+  14061,          // DigitalOcean
+  63949,          // Linode
+  20473,          // Vultr
+  45102, 37963,   // Alibaba
+  132203, 45090,  // Tencent
+  136907,         // Huawei Cloud
+  31898,          // Oracle
+  51167,          // Contabo
+  60781, 28753,   // Leaseweb
+  12876,          // Scaleway
+])
+
 export function isAutomated(request) {
   const ua = (request.headers.get('user-agent') || '').toLowerCase()
-  return AUTOMATED_UA.some((t) => ua.includes(t))
+  return AUTOMATED_UA.some((t) => ua.includes(t)) || HOSTING_ASN.has(Number(request.cf?.asn))
 }
 
 /** The bearer's payload when present and valid, else null. Never throws. */

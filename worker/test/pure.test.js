@@ -325,6 +325,16 @@ describe('blog edge cache', () => {
 
 import { isAutomated } from '../src/writes.js'
 describe('automated clients', () => {
+  // A browser user agent from a rented server is a renderer, not a reader.
+  it('keeps hosting networks out of the funnel, and home and relay networks in', () => {
+    const from = (asn) => isAutomated({ headers: new Headers({ 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/148.0 Safari/537.36' }), cf: asn == null ? undefined : { asn } })
+    expect(from(16509)).toBe(true)   // Amazon
+    expect(from(24940)).toBe(true)   // Hetzner
+    expect(from(3352)).toBe(false)   // a residential carrier
+    expect(from(13335)).toBe(false)  // Cloudflare: iCloud Private Relay exits here
+    expect(from(null)).toBe(false)   // no cf object (tests, local dev)
+  })
+
   const ua = (s) => isAutomated(new Request('https://api.cercol.team/events', { headers: { 'user-agent': s } }))
   it('keeps agents and crawlers out of the funnel, and real browsers in', () => {
     expect(ua('Mozilla/5.0 (Macintosh) Claude/1.32352.1 Chrome/148.0 Electron/42.9 Safari/537.36')).toBe(true)
