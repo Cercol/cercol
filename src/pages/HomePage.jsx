@@ -160,13 +160,15 @@ export default function HomePage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language?.slice(0, 2) || 'en'
   // Keep the SEO-rich English title/description from the index.html shell
-  // for the home (passing undefined leaves them untouched). For the
-  // localized homes, compose a title from existing translated strings (no
-  // new copy is introduced). usePageMeta localizes canonical, hreflang and
-  // <html lang> for every language regardless.
+  // for the home (passing undefined leaves them untouched). The localized
+  // homes take theirs from seo.home. Until 2026-12-03 they were composed
+  // from home.subtitle ("Six languages. Every question has a named source."),
+  // so the one page per language that could answer a search for a free
+  // personality test carried a title with no such words in it.
+  // usePageMeta localizes canonical, hreflang and <html lang> regardless.
   usePageMeta({
-    title:       lang === 'en' ? undefined : `Cèrcol — ${t('home.subtitle')}`,
-    description: lang === 'en' ? undefined : t('home.subtitle'),
+    title:       lang === 'en' ? undefined : t('seo.home.title'),
+    description: lang === 'en' ? undefined : t('seo.home.description'),
     path: '/',
   })
   const [wallpaper, setWallpaper] = useState([])

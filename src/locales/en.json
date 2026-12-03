@@ -1514,6 +1514,10 @@
   "blog.level.intermediate": "Intermediate",
   "blog.level.expert": "In-depth",
   "seo": {
+    "home": {
+      "title": "Cèrcol: free Big Five personality test for teams",
+      "description": "Cèrcol is a free, open-source Big Five (OCEAN/IPIP) personality test for you and your team. No account, six languages, every question with a named source."
+    },
     "about": {
       "title": "About Cèrcol: open-source Big Five team assessment",
       "description": "Discover Cèrcol, the open-source Big Five (OCEAN/IPIP) personality test for teams. Free, science-grounded and built on peer-reviewed research."

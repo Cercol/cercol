@@ -23,13 +23,4 @@ describe('the homepage strings', () => {
     }
   })
 
-  it('keeps the subtitle short enough to survive as a page title', async () => {
-    // HomePage composes the localized <title> as `Cèrcol — ${home.subtitle}`
-    // and uses the same string as the meta description.
-    for (const lang of LANGS) {
-      const { default: d } = await import(`../${lang}.json`)
-      const title = `Cèrcol — ${d.home.subtitle}`
-      expect(title.length, `${lang} title is ${title.length} chars`).toBeLessThanOrEqual(70)
-    }
-  })
 })

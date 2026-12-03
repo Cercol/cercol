@@ -1514,6 +1514,10 @@
   "blog.level.intermediate": "Mellemniveau",
   "blog.level.expert": "Dybdegående",
   "seo": {
+    "home": {
+      "title": "Cèrcol: gratis personlighedstest til dig og dit team",
+      "description": "Cèrcol er en gratis open source-personlighedstest baseret på Big Five (OCEAN/IPIP), til dig og dit team. Uden konto, med kilden til hvert spørgsmål."
+    },
     "about": {
       "title": "Om Cèrcol: open source Big Five-teamvurdering",
       "description": "Mød Cèrcol, den open source Big Five (OCEAN/IPIP) personlighedstest for teams. Gratis, videnskabeligt funderet og baseret på peer-reviewed forskning."

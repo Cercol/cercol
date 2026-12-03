@@ -1514,6 +1514,10 @@
   "blog.level.intermediate": "Intermédiaire",
   "blog.level.expert": "Approfondi",
   "seo": {
+    "home": {
+      "title": "Cèrcol : test de personnalité gratuit pour les équipes",
+      "description": "Cèrcol est un test de personnalité Big Five (OCEAN/IPIP) gratuit et open source, pour vous et votre équipe. Sans compte, avec la source de chaque question."
+    },
     "about": {
       "title": "Cèrcol : évaluation d'équipes Big Five open source",
       "description": "Découvrez Cèrcol, le test de personnalité Big Five (OCEAN/IPIP) open source pour équipes. Gratuit, scientifique et fondé sur la recherche évaluée."

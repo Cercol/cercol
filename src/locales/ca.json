@@ -1514,6 +1514,10 @@
   "blog.level.intermediate": "Intermedi",
   "blog.level.expert": "Avançat",
   "seo": {
+    "home": {
+      "title": "Cèrcol: test de personalitat gratis per a equips",
+      "description": "Cèrcol és un test de personalitat Big Five (OCEAN/IPIP) gratuït i de codi obert, per a tu i per al teu equip. Sense compte, amb la font de cada pregunta."
+    },
     "about": {
       "title": "Cèrcol: avaluació d'equips Big Five de codi obert",
       "description": "Descobreix Cèrcol, el test de personalitat Big Five (OCEAN/IPIP) de codi obert per a equips. Gratuït, científic i basat en recerca revisada per parells."
