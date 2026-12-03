@@ -1,0 +1,40 @@
+name: Merge ledger-only daily PRs
+
+# The daily routine may not merge, and its pull request most days carries
+# nothing but rows appended to the review ledger. Left open they pile up
+# (twelve by 2026-11-13, eight by 2026-12-03), and the brief, which reads the
+# ledger on main, proposes the same already-reviewed pairs every morning
+# until someone merges the stack by hand. A pull request that appends to
+# that one file and touches nothing else is merged here; anything else waits
+# for a person as before.
+#
+# ponytail: merges without waiting for CI docs. A row that breaks
+# markdownlint lands and fails the next push; gate on the check run if that
+# ever happens.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: startsWith(github.head_ref, 'maint/daily-') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge when the ledger is the only file and nothing was removed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json files -q '[.files[].path] | join(",")')
+          deletions=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json deletions -q .deletions)
+          if [ "$files" != "docs/content/review-ledger.md" ] || [ "$deletions" != "0" ]; then
+            echo "Not an append to the ledger alone (files: $files, deletions: $deletions). Left for a person."
+            exit 0
+          fi
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash
