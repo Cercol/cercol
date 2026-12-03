@@ -364,6 +364,9 @@ export function rankWave(gscRows, readRows, limit = 8, exclude = new Set()) {
     cur.impressions += impr
     cur.clicks += Number(r.clicks || 0)
     cur.posW += (r.pos == null ? 0 : Number(r.pos)) * impr
+    // A pair is one URL, or two when Google also holds the slashless form:
+    // keep the queries of the one with the exposure.
+    if (r.queries && impr >= (cur.qImpr || 0)) { cur.queries = r.queries; cur.qImpr = impr }
     pairs.set(key, cur)
   }
   for (const r of readRows || []) {
@@ -377,7 +380,7 @@ export function rankWave(gscRows, readRows, limit = 8, exclude = new Set()) {
     .filter((x) => !exclude.has(`${x.lang}|${x.slug}`))
     .map((x) => ({ lang: x.lang, slug: x.slug, impressions: x.impressions, clicks: x.clicks,
       pos: x.impressions ? Math.round((x.posW / x.impressions) * 10) / 10 : null,
-      reads: x.reads, enImpressions: x.lang === 'en' ? null : en.get(x.slug) ?? 0 }))
+      reads: x.reads, enImpressions: x.lang === 'en' ? null : en.get(x.slug) ?? 0, queries: x.queries || null }))
     .sort((a, b) => b.impressions - a.impressions || b.reads - a.reads)
     .slice(0, limit)
 }
@@ -447,10 +450,17 @@ export async function gatherWave(env, db, { languages = null, inspected = null }
   const pr = env.BIGQUERY_PROJECT || 'cercol', sg = env.BIGQUERY_DATASET_GSC || 'searchconsole'
   const gt = `\`${pr}.${sg}.searchdata_url_impression\``
   try {
-    const rows = await bq(env, `SELECT url, SUM(impressions) AS impressions, SUM(clicks) AS clicks,
-      SAFE_DIVIDE(SUM(sum_position), SUM(impressions)) AS pos FROM ${gt}
-      WHERE data_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 28 DAY) AND url LIKE '%/blog/%'
-      GROUP BY url ORDER BY impressions DESC LIMIT 300`)
+    // Aggregated per query first so each page can carry the three queries
+    // it is actually shown for. The routine is asked to judge a title
+    // against "the queries the pair actually gets" and has no Search
+    // Console of its own: until 2026-12-03 it was given impressions and a
+    // position and had to guess the words. Anonymized queries are NULL and
+    // STRING_AGG skips them. Same single BigQuery call as before.
+    const rows = await bq(env, `WITH q AS (SELECT url, query, SUM(impressions) AS i, SUM(clicks) AS c, SUM(sum_position) AS sp FROM ${gt}
+        WHERE data_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 28 DAY) AND url LIKE '%/blog/%' GROUP BY url, query)
+      SELECT url, SUM(i) AS impressions, SUM(c) AS clicks, SAFE_DIVIDE(SUM(sp), SUM(i)) AS pos,
+        STRING_AGG(CONCAT(query, ' (', CAST(i AS STRING), ')'), '; ' ORDER BY i DESC LIMIT 3) AS queries
+      FROM q GROUP BY url ORDER BY impressions DESC LIMIT 300`)
     const { results: reads } = await db.prepare(
       `SELECT slug, lang, COUNT(*) AS n FROM events
         WHERE name = 'article_view' AND created_at >= datetime('now', '-28 days')
@@ -780,7 +790,7 @@ function waveSection(pairs = []) {
     const lane = w.lane === 'gap'
       ? ` · **gap lane**: no impressions where its own article predicts about ${w.expected}; Google's last verdict: ${w.google || 'not inspected yet'}`
       : w.lane === 'small' ? ' · **small-language lane**' : ''
-    out.push(`- \`${w.lang}\` · \`${w.slug}\` — ${w.impressions} impr, ${w.clicks} clicks, pos ${w.pos ?? '—'}, ${w.reads} reads, ${w.converts ?? 0} readers ever converted to a completed test${sib}${lane}`)
+    out.push(`- \`${w.lang}\` · \`${w.slug}\` — ${w.impressions} impr, ${w.clicks} clicks, pos ${w.pos ?? '—'}, ${w.reads} reads, ${w.converts ?? 0} readers ever converted to a completed test${sib}${w.queries ? ` · queries: ${w.queries}` : ''}${lane}`)
   }
   out.push('')
   return out

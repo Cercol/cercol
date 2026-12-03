@@ -841,6 +841,19 @@ describe('content wave ranking', () => {
   })
 })
 
+import { rankWave as rankWaveQ } from '../src/jobs/daily.js'
+describe('content wave queries', () => {
+  it('carries the queries of the URL with the exposure, and none when Google gave none', () => {
+    const out = rankWaveQ([
+      { url: 'https://cercol.team/da/blog/a/', impressions: 90, clicks: 0, pos: 9, queries: 'prokrastination (80); udsættelse (4)' },
+      { url: 'https://cercol.team/da/blog/a', impressions: 3, clicks: 0, pos: 12, queries: 'noise (3)' },
+      { url: 'https://cercol.team/blog/b/', impressions: 50, clicks: 1, pos: 4, queries: null },
+    ], [])
+    expect(out.find((p) => p.slug === 'a').queries).toBe('prokrastination (80); udsættelse (4)')
+    expect(out.find((p) => p.slug === 'b').queries).toBeNull()
+  })
+})
+
 import { waveExtras } from '../src/jobs/daily.js'
 describe('content wave lanes', () => {
   const row = (lang, slug, impressions) => ({ lang, slug, impressions, clicks: 0, pos: 5, reads: 1, enImpressions: 9 })
