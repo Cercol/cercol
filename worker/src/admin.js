@@ -383,3 +383,25 @@ export async function bqDebug(env, request) {
     return Response.json({ rows: rows.slice(0, 50), n: rows.length })
   } catch (e) { return Response.json({ error: e.message }, { status: 500 }) }
 }
+
+/**
+ * GET /admin/blog/drafts: the articles that are not published.
+ *
+ * The public list (GET /blog) serves published rows only, and the admin
+ * screen read that same list, so a draft disappeared from the panel the
+ * moment it was saved and could only be reached by typing its slug. The
+ * routine drafts articles for the operator to publish (2026-12-03), which
+ * needs the operator to be able to see them.
+ */
+export async function blogDrafts(env, request) {
+  const a = await requireAdmin(env, request); if (a instanceof Response) return a
+  const { results } = await env.DB.prepare(
+    `SELECT slug, status, title, description, cover_url, author, published_at, created_at, view_count, category, complexity
+       FROM blog_posts WHERE status != 'published' ORDER BY created_at DESC`
+  ).all()
+  return Response.json(results.map((r) => ({
+    slug: r.slug, status: r.status, title: JSON.parse(r.title), description: JSON.parse(r.description),
+    coverUrl: r.cover_url, author: r.author, publishedAt: r.published_at, createdAt: r.created_at,
+    viewCount: r.view_count, category: r.category ?? 'general', complexity: r.complexity ?? 'intermediate',
+  })))
+}

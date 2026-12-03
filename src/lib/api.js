@@ -551,6 +551,11 @@ export async function getBlogPosts() {
   return prerenderedValue(() => window.__BLOG_ARTICLES__) ?? publicFetch('/blog')
 }
 
+/** getBlogDrafts: the unpublished articles. Admin only. */
+export async function getBlogDrafts() {
+  return authFetch('/admin/blog/drafts')
+}
+
 /**
  * getBlogPost — fetch a single blog post by slug.
  * @param {string} slug

@@ -21,6 +21,7 @@ import {
   patchAdminUser,
   getAdminActivity,
   getBlogPosts,
+  getBlogDrafts,
   createBlogPost,
   updateBlogPost,
   patchBlogPostStatus,
@@ -1106,8 +1107,10 @@ function BlogTab() {
     setLoading(true)
     setError(null)
     try {
-      const data = await getBlogPosts()
-      setPosts(Array.isArray(data) ? data : [])
+      // Drafts first: the public list holds published rows only, so without
+      // the second call a draft could not be seen or published from here.
+      const [data, drafts] = await Promise.all([getBlogPosts(), getBlogDrafts().catch(() => [])])
+      setPosts([...(Array.isArray(drafts) ? drafts : []), ...(Array.isArray(data) ? data : [])])
     } catch (err) {
       setError(err.message)
     } finally {
