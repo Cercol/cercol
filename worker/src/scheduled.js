@@ -32,6 +32,7 @@ import { runDaily } from './jobs/daily.js'
 import { syncFiledIssues } from './authority.js'
 import { runIndexing } from './jobs/indexing.js'
 import { runLanguages } from './jobs/languages.js'
+import { runDemand } from './jobs/demand.js'
 import { runOutreach } from './jobs/outreach.js'
 
 async function purgeTokens(env) {
@@ -75,7 +76,7 @@ export const linksSweep = linksTick
 export const JOBS = {
   '0 4 * * *': async (env) => { await step('purge-tokens', () => purgeTokens(env)); await step('group-nudge', () => runNudge(env)); await step('links-tick', () => linksTick(env)); await step('plan-sync', () => syncFiledIssues(env)); await step('daily-brief', () => runDaily(env)) },
   '0 5 * * *': async (env) => { await step('seo-anomalies', () => runAnomalies(env)); await step('seo-languages', () => runLanguages(env)); await step('seo-indexing', () => runIndexing(env)); await step('links-tick', () => linksTick(env)); await step('outreach-tick', () => runOutreach(env)) },
-  '0 3 * * SUN': async (env) => { await step('bing-ingest', () => runBing(env)) },
+  '0 3 * * SUN': async (env) => { await step('bing-ingest', () => runBing(env)); await step('seo-demand', () => runDemand(env)) },
   '0 4 * * SUN': async (env) => { await step('pagespeed-ingest', () => runPagespeed(env)) },
   '0 9 * * MON': async (env) => { await step('links-tick', () => linksTick(env)); await step('weekly-digest', () => runDigest(env)) },
 }
@@ -87,6 +88,7 @@ export const NAMED = {
   'seo-anomalies': (env) => runAnomalies(env),
   'seo-indexing': (env) => runIndexing(env),
   'seo-languages': (env) => runLanguages(env),
+  'seo-demand': (env, opts) => runDemand(env, opts),
   'bing-ingest': (env) => runBing(env),
   'pagespeed-ingest': (env, opts) => runPagespeed(env, opts),
   'links-tick': (env) => linksTick(env),

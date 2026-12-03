@@ -954,3 +954,27 @@ describe('langPresenceCase', () => {
     expect(langPresenceCase('es')).toMatch(/THEN 'es' END$/)
   })
 })
+
+import { opportunities, demandBody } from '../src/jobs/demand.js'
+describe('search demand', () => {
+  const rows = [
+    { lang: 'da', query: 'big five test dansk', impressions: 40, clicks: 0, pos: 35.2, url: 'https://cercol.team/da/blog/x/' },
+    { lang: 'da', query: 'prokrastination', impressions: 138, clicks: 0, pos: 9.5, url: 'https://cercol.team/da/blog/p/' },
+    { lang: 'da', query: 'won already', impressions: 60, clicks: 5, pos: 3.1, url: 'https://cercol.team/da/blog/w/' },
+    { lang: 'da', query: 'shown high, never clicked', impressions: 30, clicks: 0, pos: 4, url: 'https://cercol.team/da/blog/z/' },
+    { lang: 'ca', query: 'two people', impressions: 2, clicks: 0, pos: 50, url: 'https://cercol.team/ca/blog/y/' },
+    { lang: 'en', query: null, impressions: 900, clicks: 0, pos: 20, url: 'https://cercol.team/blog/a/' },
+  ]
+  it('keeps what is lost, drops what is won or too small, best first per language', () => {
+    const by = opportunities(rows)
+    expect(Object.keys(by)).toEqual(['da'])
+    expect(by.da.map((r) => r.query)).toEqual(['prokrastination', 'big five test dansk', 'shown high, never clicked'])
+    expect(opportunities(rows, { perLang: 1 }).da).toHaveLength(1)
+  })
+  it('writes one section per language with the page each query landed on', () => {
+    const body = demandBody(opportunities(rows), '2026-12-06')
+    expect(body).toContain('## Danish (da)')
+    expect(body).toContain('- [ ] `big five test dansk`: 40 impr, 0 clicks, pos 35.2, shown on /da/blog/x/')
+    expect(demandBody({}, '2026-12-06')).toBe('')
+  })
+})

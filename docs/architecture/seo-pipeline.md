@@ -676,6 +676,14 @@ mechanical audit was clean. With the answer remembered, a pass turns
 that line into a copy question instead, and the 04:00 brief pays one
 extra KV get to read it.
 
+Since 2026-12-03 a weekly job (`worker/src/jobs/demand.js`, Sunday 03:00
+beside the Bing ingest) reads Search Console by query instead of by page:
+per language, the queries the site was shown for and did not win (past
+position 8, or shown and never clicked), each with the page Google
+showed. It files one issue on the routine's queue, and the routine
+decides per query between rewriting the page toward it and drafting a
+new article. Run it now with `POST /admin/jobs/seo-demand?dry_run=1`.
+
 Since 2026-12-03 the server also drops funnel events posted from the large
 hosting networks (`HOSTING_ASN` in `worker/src/writes.js`), by the network
 Cloudflare reports for the request. The wait for a sign of a person halved

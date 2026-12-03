@@ -10,6 +10,7 @@ not in this repository, so the repository side is everything below.
 | --- | --- | --- |
 | the daily brief | `worker/src/jobs/daily.js`, 04:00 | none |
 | plan steps sent to be done | Admin, Pla, "envia a fer" | `pla` |
+| search demand, weekly | `worker/src/jobs/demand.js`, Sunday 03:00 | none (title "Cèrcol demand") |
 
 The label is what makes the second one findable. Without it the routine would
 have to read every open issue and infer from the title.
