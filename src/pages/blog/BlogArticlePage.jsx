@@ -11,6 +11,7 @@ import { marked } from 'marked'
 import { getBlogPost, getBlogPosts, trackBlogView, trackEvent } from '../../lib/api'
 import { normalizeUnsplashUrl } from '../../utils/unsplash'
 import BlogTestCTA from '../../components/BlogTestCTA'
+import { LOCALIZED_PATHS } from '../../lib/navigation'
 import { DisplayHeading } from '../../components/ui'
 import { BRAND_BLUE_GRADIENT } from '../../design/gradients'
 import { buildFaqSchema } from '../../utils/faq-schema'
@@ -163,8 +164,16 @@ export function getPrerenderedArticle(slug, win = typeof window !== 'undefined' 
  *
  * `articles` is window.__BLOG_ARTICLES__ (each entry carries a
  * `languages` array from the API list endpoint). English needs no
- * rewrite because the body already emits /blog/<slug>. External links and
- * non-article internal links (/science, /blog) are left untouched.
+ * rewrite because the body already emits /blog/<slug>. External links are
+ * left untouched.
+ *
+ * Links to the other pages that exist per language (LOCALIZED_PATHS: the
+ * home, /instruments, /science, /roles, the two test pages, ...) get the
+ * prefix too, in the root-relative and the absolute cercol.team form the
+ * bodies both use. Until 2026-12-03 only article links were rewritten, so
+ * a translated article sent its reader to the English /instruments,
+ * /science and /first-quarter from inside its own prose, and gave the
+ * localized pages no internal link from the 540 translated articles.
  *
  * Exported for unit testing (see __tests__/localizeBlogLinks.test.js).
  */
@@ -186,6 +195,11 @@ export function localizeBlogLinks(html, lang, articles) {
     // Keep the English target (locale fallback) but normalize to the
     // canonical trailing-slash form so crawlers only ever see one URL.
     return `href="/blog/${slug}/"`
+  }).replace(/href="(https?:\/\/(?:www\.)?cercol\.team)?(\/[a-z-]*(?:\/[a-z-]+)*)?\/?"/g, (match, origin, path) => {
+    if (!origin && !path) return match
+    const to = (path || '/').replace(/\/$/, '') || '/'
+    if (!LOCALIZED_PATHS.includes(to)) return match
+    return `href="/${lang}${to === '/' ? '' : to}/"`
   })
 }
 

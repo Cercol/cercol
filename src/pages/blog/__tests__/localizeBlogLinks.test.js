@@ -83,4 +83,31 @@ describe('marked link renderer (trailing slash)', () => {
     const out = marked.parse('[x](/science)')
     expect(out).toContain('href="/science"')
   })
+
+  // A translated article linked the English /instruments, /science and
+  // /first-quarter from inside its own prose.
+  it('prefixes links to the pages that exist per language, in both forms the bodies use', () => {
+    const l = (href) => localizeBlogLinks(`<a href="${href}">x</a>`, 'da', ARTICLES)
+    expect(l('/instruments')).toBe('<a href="/da/instruments/">x</a>')
+    expect(l('/science/')).toBe('<a href="/da/science/">x</a>')
+    expect(l('/first-quarter')).toBe('<a href="/da/first-quarter/">x</a>')
+    expect(l('/sample/full-moon')).toBe('<a href="/da/sample/full-moon/">x</a>')
+    expect(l('/')).toBe('<a href="/da/">x</a>')
+    expect(l('/blog')).toBe('<a href="/da/blog/">x</a>')
+    expect(l('https://cercol.team')).toBe('<a href="/da/">x</a>')
+    expect(l('https://cercol.team/instruments')).toBe('<a href="/da/instruments/">x</a>')
+  })
+
+  it('leaves pages with no per-language route, anchors and other sites alone', () => {
+    const same = (href) => expect(localizeBlogLinks(`<a href="${href}">x</a>`, 'da', ARTICLES)).toBe(`<a href="${href}">x</a>`)
+    same('/full-moon')
+    same('/groups')
+    same('/da/science/')
+    same('#sources')
+    same('')
+    same('https://ipip.ori.org')
+    same('https://cercol.team.example.org/instruments')
+    // English articles are never rewritten.
+    expect(localizeBlogLinks('<a href="/instruments">x</a>', 'en', ARTICLES)).toBe('<a href="/instruments">x</a>')
+  })
 })
