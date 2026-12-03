@@ -978,3 +978,22 @@ describe('search demand', () => {
     expect(demandBody({}, '2026-12-06')).toBe('')
   })
 })
+
+import { parseKeywords, bingSection, demandBody as demandBodyB } from '../src/jobs/demand.js'
+describe('bing keyword research', () => {
+  const payload = { d: [{ Query: 'personlighedstest gratis', Impressions: 320, BroadImpressions: 900 }, { Query: 'personlighedstest farver', Impressions: 510 }, { Query: ' ', Impressions: 99 }, { Query: 'kun bred', BroadImpressions: 40 }] }
+  it('reads Bing rows biggest first, and survives an empty or odd answer', () => {
+    expect(parseKeywords(payload)).toEqual([
+      { query: 'personlighedstest farver', impressions: 510 }, { query: 'personlighedstest gratis', impressions: 320 }, { query: 'kun bred', impressions: 40 }])
+    expect(parseKeywords(null)).toEqual([])
+    expect(parseKeywords({ d: null })).toEqual([])
+  })
+  it('prints a language even when Search Console gave it no line, and says when Bing failed', () => {
+    const bing = { byLang: { da: [{ seed: 'personlighedstest', rows: parseKeywords(payload) }] }, errors: ['ca "test de personalitat": HTTP 400 bad market'] }
+    expect(bingSection('da', bing).join('\n')).toContain('`personlighedstest` → personlighedstest farver (510), personlighedstest gratis (320)')
+    expect(bingSection('fr', bing)).toEqual([])
+    const body = demandBodyB({}, '2026-12-06', bing)
+    expect(body).toContain('## Danish (da)')
+    expect(body).toContain('HTTP 400 bad market')
+  })
+})

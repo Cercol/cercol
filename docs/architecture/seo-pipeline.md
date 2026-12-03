@@ -683,6 +683,12 @@ position 8, or shown and never clicked), each with the page Google
 showed. It files one issue on the routine's queue, and the routine
 decides per query between rewriting the page toward it and drafting a
 new article. Run it now with `POST /admin/jobs/seo-demand?dry_run=1`.
+The same job asks Bing Webmaster's keyword research (`GetRelatedKeywords`,
+two seeds per language) for the searches around each language's head
+term, which is the only free volume figure that reaches past the queries
+the site already appears for. It was written from the .NET reference
+without a key to try it: every call fails soft and the issue prints what
+Bing answered. A dry run skips Bing.
 
 Since 2026-12-03 the server also drops funnel events posted from the large
 hosting networks (`HOSTING_ASN` in `worker/src/writes.js`), by the network
