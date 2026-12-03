@@ -308,10 +308,22 @@ export async function runIndexing(env) {
   return { pending: !!out.pending, error: out.error || null, problems: out.problems?.length || 0, fresh: fresh.length }
 }
 
-/** The lines the brief should act on, most costly first. Empty when healthy.
- * A URL in omit is left out because another line already carries its verdict
- * (the language-gap line, see languageActions in jobs/languages.js). */
-export function indexingActions(ix, { omit = [], now = Date.now() } = {}) {
+/**
+ * A translated article Google read and chose not to index, with no rival
+ * canonical. Between 2026-09 and 2026-12 every one of these that was audited
+ * came back mechanically clean (200, self-canonical, full hreflang, in the
+ * sitemap, linked), so the per-URL line asked the operator for something
+ * only the content can answer. It is the content wave's work now: the page
+ * reaches it through the language-gap lane (waveExtras in jobs/daily.js).
+ * An English article, a non-blog page, or a verdict that names another
+ * canonical is still a defect worth a line.
+ */
+export const ownedByWave = (p) => !p.googleCanonical
+  && /currently not indexed/.test(p.state || '')
+  && /^https?:\/\/[^/]+\/(?:ca|es|fr|de|da)\/blog\/[^/]+\/?$/.test(p.url || '')
+
+/** The lines the brief should act on, most costly first. Empty when healthy. */
+export function indexingActions(ix, { now = Date.now() } = {}) {
   if (!ix || ix.pending) {
     // A run that failed (error recorded) for PENDING_REPORT_DAYS in a row is
     // a blind section, not a healthy one, and the brief says so. A first
@@ -327,7 +339,7 @@ export function indexingActions(ix, { omit = [], now = Date.now() } = {}) {
   // fresh is the problems not already reported in the last RENOTIFY_DAYS;
   // a snapshot from before the memory existed carries only problems.
   for (const p of ix.fresh || ix.problems) {
-    if (omit.includes(p.url)) continue
+    if (ownedByWave(p)) continue
     out.push(p.googleCanonical
       ? `Google indexes ${p.googleCanonical} instead of ${p.url} (${p.state}). Whatever points at the second one is spending its authority on a URL that is not in the index.`
       : `${p.url} is not indexed: ${p.state}.`)

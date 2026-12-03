@@ -673,8 +673,21 @@ language-gap line fell back to "check it is indexed" for a URL the
 inspector had already asked about, and the briefs of 2026-11-12 and
 2026-11-13 each sent the operator to Search Console for a page whose
 mechanical audit was clean. With the answer remembered, a pass turns
-that line into a copy question instead (`languageActions`), and the
-04:00 brief pays one extra KV get to read it.
+that line into a copy question instead, and the 04:00 brief pays one
+extra KV get to read it.
+
+Since 2026-12-03 neither a language gap nor a translated article Google
+declined ("crawled" or "discovered", "currently not indexed", no rival
+canonical) is a line on the operator's list. Every one of those audited
+over three months was mechanically clean, so the line could only send
+the operator to Search Console, and the wave, ranked by impressions,
+never reached a page that has none. They now ride in the content wave as
+a lane of their own (`waveExtras` in `worker/src/jobs/daily.js`, two
+gaps a day, worst first, each carrying Google's last answer from the
+stamp map), beside one Catalan and one Danish pair a day, the two
+languages the exposure cut never reaches. `ownedByWave` in
+`worker/src/jobs/indexing.js` is the rule; an English article, a
+non-article page or a rival canonical still gets its line.
 
 Both use the BigQuery service account, which is why `accessToken` in
 `worker/src/bigquery.js` takes a scope and caches one token per scope: a

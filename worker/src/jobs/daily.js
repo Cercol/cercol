@@ -29,8 +29,8 @@
  */
 
 import { query as bq } from '../bigquery.js'
-import { KV_KEY as INDEXING_KEY, REPORTED_KEY as INDEXING_REPORTED_KEY, INSPECTED_KEY as INDEXING_INSPECTED_KEY, indexingActions } from './indexing.js'
-import { KV_KEY as LANGUAGES_KEY, languageActions, languageGapUrl } from './languages.js'
+import { KV_KEY as INDEXING_KEY, INSPECTED_KEY as INDEXING_INSPECTED_KEY, indexingActions } from './indexing.js'
+import { KV_KEY as LANGUAGES_KEY } from './languages.js'
 import { C, fmt, esc, h1, sub, p, section, empty, delta, stat, statRow, table, bar, callout, shell } from '../email-ui.js'
 
 const LABELS = { newMoon: 'New Moon', firstQuarter: 'First Quarter', fullMoon: 'Full Moon' }
@@ -382,6 +382,47 @@ export function rankWave(gscRows, readRows, limit = 8, exclude = new Set()) {
     .slice(0, limit)
 }
 
+/** The two languages the exposure ranking never reaches. */
+export const SMALL_LANGS = ['ca', 'da']
+export const GAP_LANE = 2
+
+/**
+ * The pairs a ranking by impressions can never propose, appended to it.
+ *
+ * Two kinds. A language gap: a translation with no impressions at all where
+ * its own article's numbers predict some, which is usually a page Google
+ * declined to index. It has no exposure to be ranked by, so for three
+ * months it reached the operator as a to-do line instead of reaching a
+ * review. And the small languages: over the 28 days to 2026-11-23 Catalan
+ * and Danish took 63 and 31 article reads against Spanish's 238, so their
+ * best pair sits far below the cut and their corpus was never reviewed
+ * while the operator's decision (2026-12-03) is to keep both and make them
+ * work. One pair each per day is the whole lane.
+ *
+ * @param {Array} ranked  every unreviewed pair, best first (rankWave, uncapped)
+ * @param {Array} top     the pairs already proposed
+ * @param {Array} gaps    languages snapshot gaps, worst first
+ * @param {Set} exclude   "lang|slug" reviewed inside the window
+ * @param {Object} inspected  seo:indexing:inspected, url to {at, state}
+ */
+export function waveExtras(ranked, top, gaps = [], exclude = new Set(), inspected = {}, frontendUrl = 'https://cercol.team') {
+  const key = (x) => `${x.lang}|${x.slug}`
+  const has = new Set(top.map(key))
+  const out = []
+  const add = (p) => { has.add(key(p)); out.push(p) }
+  for (const g of (gaps || []).filter((x) => !exclude.has(key(x)) && !has.has(key(x))).slice(0, GAP_LANE)) {
+    const known = ranked.find((x) => key(x) === key(g))
+    const google = inspected?.[`${frontendUrl}/${g.lang}/blog/${g.slug}/`]?.state || null
+    add({ lang: g.lang, slug: g.slug, impressions: 0, clicks: 0, pos: null, reads: known?.reads ?? 0, enImpressions: known?.enImpressions ?? null, lane: 'gap', expected: g.expected, google })
+  }
+  for (const lang of SMALL_LANGS) {
+    if ([...has].some((k) => k.startsWith(`${lang}|`))) continue
+    const p = ranked.find((x) => x.lang === lang)
+    if (p) add({ ...p, lane: 'small' })
+  }
+  return out
+}
+
 // The review ledger is repository content, but the repository is public:
 // its raw URL answers without a token, and one fetch on the 04:00 trigger
 // is affordable. Only the table rows count as reviews; the prose and the
@@ -402,7 +443,7 @@ export function parseLedger(md, now = Date.now(), windowDays = REVIEW_WINDOW_DAY
   return reviewed
 }
 
-export async function gatherWave(env, db) {
+export async function gatherWave(env, db, { languages = null, inspected = null } = {}) {
   const pr = env.BIGQUERY_PROJECT || 'cercol', sg = env.BIGQUERY_DATASET_GSC || 'searchconsole'
   const gt = `\`${pr}.${sg}.searchdata_url_impression\``
   try {
@@ -435,7 +476,10 @@ export async function gatherWave(env, db) {
     } catch { /* ledger unreachable: propose unfiltered, the consumer skips */ }
     // reviewed rides along so actions() can hold the zero-click line for a
     // pair whose title the wave already judged inside the window.
-    return { pairs: rankWave(rows, reads, 8, reviewed).map((p) => ({ ...p, converts: cmap.get(`${p.lang}|${p.slug}`) ?? 0 })), reviewed: [...reviewed] }
+    const ranked = rankWave(rows, reads, Infinity, reviewed)
+    const top = ranked.slice(0, 8)
+    const pairs = [...top, ...waveExtras(ranked, top, languages?.gaps, reviewed, inspected || {}, env.FRONTEND_URL || undefined)]
+    return { pairs: pairs.map((p) => ({ ...p, converts: cmap.get(`${p.lang}|${p.slug}`) ?? 0 })), reviewed: [...reviewed] }
   } catch (e) { return { pending: true, error: e.message, pairs: [] } }
 }
 
@@ -514,10 +558,8 @@ const link = (href, t) => `<a href="${href}" style="color:${C.blue};text-decorat
  */
 export function actions(d, frontendUrl = 'https://cercol.team') {
   const { product: pr, search: se } = d
-  // The language-gap line absorbs the indexing verdict for its own URL, so
-  // the same page does not appear as both a question and an answer.
-  const gapUrl = languageGapUrl(d.languages, frontendUrl)
-  const out = [...(d.warns || []), ...indexingActions(d.indexing, { omit: gapUrl ? [gapUrl] : [] }), ...languageActions(d.languages, frontendUrl, d.indexing, d.indexingReported, d.indexingInspected)]
+  // Language gaps are not lines here: they ride in the wave (waveExtras).
+  const out = [...(d.warns || []), ...indexingActions(d.indexing)]
 
   // A day the bulk export never delivered. This goes first because it is the
   // only line in the brief with a deadline: Google retries for about a week
@@ -731,10 +773,14 @@ function evidenceSection({ starters = {}, finished = {} } = {}) {
 function waveSection(pairs = []) {
   if (!pairs.length) return []
   const out = ['## Content wave — next review candidates (28d, by exposure)', '',
-    'One review per pair: indexing state, position and CTR, comparison with the other languages, glossary terms, prose quality, CTA and internal links. Skip pairs already in docs/content/review-ledger.md.', '']
+    'One review per pair: indexing state, position and CTR, comparison with the other languages, glossary terms, prose quality, CTA and internal links. Skip pairs already in docs/content/review-ledger.md.', '',
+    'Pairs marked with a lane cannot be ranked by exposure (a translation Google shows to nobody, or a small language) and are taken first.', '']
   for (const w of pairs) {
     const sib = w.enImpressions == null ? '' : ` (en sibling: ${w.enImpressions} impr)`
-    out.push(`- \`${w.lang}\` · \`${w.slug}\` — ${w.impressions} impr, ${w.clicks} clicks, pos ${w.pos ?? '—'}, ${w.reads} reads, ${w.converts ?? 0} readers ever converted to a completed test${sib}`)
+    const lane = w.lane === 'gap'
+      ? ` · **gap lane**: no impressions where its own article predicts about ${w.expected}; Google's last verdict: ${w.google || 'not inspected yet'}`
+      : w.lane === 'small' ? ' · **small-language lane**' : ''
+    out.push(`- \`${w.lang}\` · \`${w.slug}\` — ${w.impressions} impr, ${w.clicks} clicks, pos ${w.pos ?? '—'}, ${w.reads} reads, ${w.converts ?? 0} readers ever converted to a completed test${sib}${lane}`)
   }
   out.push('')
   return out
@@ -773,19 +819,16 @@ export async function runDaily(env, { send = true } = {}) {
   // Written by seo-indexing on the 05:00 trigger: asking Google directly
   // costs nine subrequests and this invocation cannot spare them.
   const indexing = env.NORMS ? await env.NORMS.get(INDEXING_KEY, 'json') : null
-  // The verdicts already reported and on hold, for the language-gap line to
-  // carry when the day's snapshot has rotated on to other URLs.
-  const indexingReported = env.NORMS ? await env.NORMS.get(INDEXING_REPORTED_KEY, 'json') : null
-  // The per-URL answers of past inspections, for the gap line to carry a
-  // PASS: the one verdict neither the snapshot nor the reported hold keeps.
+  // The per-URL answers of past inspections, so a gap-lane pair in the wave
+  // says what Google last answered for it.
   const indexingInspected = env.NORMS ? await env.NORMS.get(INDEXING_INSPECTED_KEY, 'json') : null
   // Same arrangement: computed at 05:00 over 28 days, read here.
   const languages = env.NORMS ? await env.NORMS.get(LANGUAGES_KEY, 'json') : null
   const decommissioned = env.HETZNER_DECOMMISSIONED === '1'
-  const wave = await gatherWave(env, env.DB)
+  const wave = await gatherWave(env, env.DB, { languages, inspected: indexingInspected })
   const warns = warnings(platform, { today: day(b.y1), decommissioned })
   const decommissionIn = decommissioned ? 0 : Math.ceil((Date.parse(DECOMMISSION_DUE) - b.y1.getTime()) / 86400e3)
-  const data = { day: day(b.y0), product, platform, search, indexing, indexingReported, indexingInspected, languages, warns, decommissionIn, wave }
+  const data = { day: day(b.y0), product, platform, search, indexing, languages, warns, decommissionIn, wave }
   const issue = send ? await fileTasks(env, data.day, actions(data, env.FRONTEND_URL), { starters: product.starters, finished: product.finished, wave: wave.pairs }) : null
   // A to-do list that quietly failed to be filed is worse than no list at
   // all: the brief would look normal and the tasks would exist nowhere.

@@ -27,10 +27,14 @@
  * no subrequests to spare.
  *
  * Repetition is the real hazard of a daily job on a 28-day window: the same
- * gap would be reported every morning until it was fixed. Each gap is
- * reported once and then held for RENOTIFY_DAYS, so the brief carries what
- * is new rather than what is unresolved. The full list stays in the snapshot
- * for anything that wants to read it.
+ * gap would be queued for inspection every morning until it was fixed. Each
+ * gap is fresh once and then held for RENOTIFY_DAYS. The full list stays in
+ * the snapshot, and that is what the brief reads: since 2026-12-03 a gap is
+ * not a line on the operator's to-do list but a candidate for the content
+ * wave (waveExtras in jobs/daily.js). For three months the line sent the
+ * operator to Search Console for pages whose only defect was that Google
+ * had declined them, and the wave, which ranks by impressions, could never
+ * reach a page that has none.
  */
 
 const LANGS = ['ca', 'es', 'fr', 'de', 'da']
@@ -120,69 +124,4 @@ export async function runLanguages(env, { query } = {}) {
   } catch (e) {
     return { error: e.message }
   }
-}
-
-const NAME = { ca: 'Catalan', es: 'Spanish', fr: 'French', de: 'German', da: 'Danish' }
-
-/** The URL of the gap languageActions would report, for callers that need
- * to know which indexing line it absorbs. Null when there is nothing fresh. */
-export function languageGapUrl(snapshot, frontendUrl = 'https://cercol.team') {
-  const g = snapshot?.fresh?.[0]
-  return g ? `${frontendUrl}/${g.lang}/blog/${g.slug}/` : null
-}
-
-/**
- * One line, for the worst gap that has not been reported yet. One and not
- * all of them: the brief is a to-do list, and a list of nine translations to
- * look at is a list nobody starts.
- *
- * The gap is what queues its URL for inspection (gapInspectionPaths), so on
- * the morning both jobs fire the brief used to carry the question ("check it
- * is indexed") and, two lines up, the inspector's answer ("crawled -
- * currently not indexed") as two separate to-dos for the same page: the
- * 2026-09-02 brief spent two of its three lines that way. When the snapshot
- * already holds Google's verdict for this URL, the line carries it instead
- * of asking, and the caller drops the plain indexing line for the same URL.
- *
- * The snapshot only holds the URLs inspected that morning, but a verdict
- * fetched on an earlier morning is still a verdict: it lives in the reported
- * memory (seo:indexing:reported, keys of url|state|canonical) for the length
- * of its re-report hold. The 2026-09-26 brief asked the operator to "check it
- * is indexed" for a URL whose "discovered - currently not indexed" verdict
- * the inspector had fetched, reported and put on hold two days earlier, so
- * the memory is consulted before falling back to the question.
- *
- * A PASS is a verdict too. The reported memory holds only problems, so a
- * gap URL the inspector asked about and found indexed fell through to
- * "check it is indexed" exactly as if it had never been asked: the
- * 2026-11-12 and 2026-11-13 briefs both sent the operator to Search Console
- * for gap URLs whose mechanical audits were clean. The inspected memory
- * (seo:indexing:inspected) now stamps each URL with Google's answer, and a
- * pass turns the line from an indexing question into a copy question.
- */
-export function languageActions(snapshot, frontendUrl = 'https://cercol.team', indexing = null, reported = null, inspected = null) {
-  const g = snapshot?.fresh?.[0]
-  if (!g) return []
-  const url = `${frontendUrl}/${g.lang}/blog/${g.slug}/`
-  const head = `The ${NAME[g.lang] || g.lang} version of ${g.slug} took no impressions in 28 days, where the article's own numbers predict about ${g.expected}.`
-  const verdict = (indexing?.problems || []).find((p) => p.url === url)
-  if (verdict) {
-    const why = verdict.googleCanonical
-      ? `${verdict.state}, and Google indexes ${verdict.googleCanonical} instead`
-      : verdict.state
-    return [`${head} <a href="${url}" style="text-decoration:underline;">Google's verdict on the page</a> says why: ${why}.`]
-  }
-  for (const [k, at] of Object.entries(reported || {})) {
-    if (k.slice(0, k.indexOf('|')) !== url) continue
-    const [state, canonical] = k.slice(k.indexOf('|') + 1).split('|')
-    const why = canonical ? `${state}, and Google indexes ${canonical} instead` : state
-    return [`${head} <a href="${url}" style="text-decoration:underline;">Google's verdict on the page</a> (from the ${String(at).slice(0, 10)} inspection) says why: ${why}.`]
-  }
-  // Problem states in the inspected memory are already carried by the
-  // snapshot or the reported hold above; only a pass says something new.
-  const asked = inspected?.[url]
-  if (asked && typeof asked === 'object' && asked.state === 'pass') {
-    return [`${head} The ${String(asked.at).slice(0, 10)} inspection found <a href="${url}" style="text-decoration:underline;">the page</a> indexed and competing as itself, so indexing is not the block: read its title and description against the queries its siblings win.`]
-  }
-  return [`${head} Its siblings are fine, so this is that version: <a href="${url}" style="text-decoration:underline;">check it is indexed, then read its title</a>.`]
 }

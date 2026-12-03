@@ -369,7 +369,7 @@ describe('daily tasks as a GitHub issue', () => {
 
 // Search Console is the only place that says whether Google will index a
 // page at all; the 307 regression went unseen for eleven days without it.
-import { indexingActions, freshProblems, gapInspectionPaths, SITEMAP_STALE_DAYS, RENOTIFY_DAYS, REPORTED_TTL_DAYS, PENDING_REPORT_DAYS, NON_PUBLIC_PATH } from '../src/jobs/indexing.js'
+import { indexingActions, ownedByWave, freshProblems, gapInspectionPaths, SITEMAP_STALE_DAYS, RENOTIFY_DAYS, REPORTED_TTL_DAYS, PENDING_REPORT_DAYS, NON_PUBLIC_PATH } from '../src/jobs/indexing.js'
 describe('indexing', () => {
   it('never asks Google about a page robots.txt keeps out of the index', () => {
     // /admin is Disallow-ed in robots.txt; /auth and /my-results are gated
@@ -478,9 +478,20 @@ describe('indexing', () => {
     expect(indexingActions({ problems: [prob], fresh: [], sitemap: null })).toEqual([])
     expect(indexingActions({ problems: [prob], sitemap: null })).toHaveLength(1)
   })
-  it('leaves out a URL whose verdict another line already carries', () => {
-    expect(indexingActions({ problems: [prob], sitemap: null }, { omit: [prob.url] })).toEqual([])
-    expect(indexingActions({ problems: [prob], sitemap: null }, { omit: ['https://cercol.team/other/'] })).toHaveLength(1)
+  // A translation Google read and declined is the content wave's work, not
+  // a line: every one audited between 2026-09 and 2026-12 was mechanically
+  // clean, and the operator could only be sent to Search Console for it.
+  it('leaves a declined translation to the wave, and keeps every other verdict', () => {
+    const declined = { url: 'https://cercol.team/fr/blog/x/', state: 'crawled - currently not indexed', googleCanonical: null }
+    expect(ownedByWave(declined)).toBe(true)
+    expect(indexingActions({ problems: [declined], sitemap: null })).toEqual([])
+    expect(ownedByWave({ ...declined, state: 'discovered - currently not indexed' })).toBe(true)
+    // English, a non-article page, or a rival canonical are still defects.
+    expect(ownedByWave({ ...declined, url: 'https://cercol.team/blog/x/' })).toBe(false)
+    expect(ownedByWave({ ...declined, url: 'https://cercol.team/fr/blog/' })).toBe(false)
+    expect(ownedByWave({ ...declined, url: 'https://cercol.team/fr/about/' })).toBe(false)
+    expect(ownedByWave({ ...declined, googleCanonical: 'https://cercol.team/blog/x/' })).toBe(false)
+    expect(ownedByWave({ ...declined, state: 'page with redirect' })).toBe(false)
   })
 
   // The gap list is sorted by expected impressions and that order is stable,
@@ -615,7 +626,7 @@ describe('evidence in the filed issue', () => {
 
 // An article compared against itself: the one content signal that is a
 // defect rather than an opinion.
-import { languageGaps, freshGaps, languageActions, languageGapUrl, MIN_ARTICLE_IMPRESSIONS } from '../src/jobs/languages.js'
+import { languageGaps, freshGaps, MIN_ARTICLE_IMPRESSIONS } from '../src/jobs/languages.js'
 describe('language gaps', () => {
   // A blog whose impressions run 60% English, 20% Spanish, 20% German.
   const site = [
@@ -661,87 +672,6 @@ describe('language gaps', () => {
     const closed = freshGaps([], reported, { now: now + 86400e3 })
     expect(closed.reported).toEqual({})
     expect(freshGaps([gap], closed.reported, { now: now + 2 * 86400e3 }).fresh).toHaveLength(1)
-  })
-  it('writes one line, for the worst gap only', () => {
-    const [line] = languageActions({ fresh: [gap, { ...gap, lang: 'fr', expected: 6 }] })
-    expect(line).toContain('German version of b')
-    expect(line).toContain('predict about 10')
-    expect(line).toContain('https://cercol.team/de/blog/b/')
-    expect(languageActions({ fresh: [] })).toEqual([])
-    expect(languageActions(null)).toEqual([])
-  })
-
-  // The gap queues its own URL for inspection, so the morning both jobs fire
-  // the brief carried the question and the inspector's answer as two separate
-  // to-dos for the same page (two of the 2026-09-02 brief's three lines).
-  it('carries the indexing verdict instead of asking, when the snapshot has one', () => {
-    const ix = { problems: [{ url: 'https://cercol.team/de/blog/b/', state: 'crawled - currently not indexed', googleCanonical: null }] }
-    const [line] = languageActions({ fresh: [gap] }, 'https://cercol.team', ix)
-    expect(line).toContain('predict about 10')
-    expect(line).toContain('crawled - currently not indexed')
-    expect(line).not.toContain('check it is indexed')
-    // A verdict for some other page changes nothing.
-    const other = { problems: [{ url: 'https://cercol.team/fr/blog/x/', state: 'crawled - currently not indexed', googleCanonical: null }] }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', other)[0]).toContain('check it is indexed')
-  })
-  it('names the canonical Google chose when the verdict carries one', () => {
-    const ix = { problems: [{ url: 'https://cercol.team/de/blog/b/', state: 'page with redirect', googleCanonical: 'https://cercol.team/de/blog/b' }] }
-    const [line] = languageActions({ fresh: [gap] }, 'https://cercol.team', ix)
-    expect(line).toContain('indexes https://cercol.team/de/blog/b instead')
-  })
-  // A verdict fetched on an earlier morning rotates out of the day's snapshot
-  // but survives in the reported memory under its re-report hold. The
-  // 2026-09-26 brief asked "check it is indexed" for a URL whose verdict the
-  // inspector had reported two days earlier; the memory answers instead.
-  it('carries a verdict held in the reported memory when the snapshot has rotated on', () => {
-    const reported = { 'https://cercol.team/de/blog/b/|discovered - currently not indexed|': '2026-09-24T05:01:00.000Z' }
-    const [line] = languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, reported)
-    expect(line).toContain('discovered - currently not indexed')
-    expect(line).toContain('2026-09-24')
-    expect(line).not.toContain('check it is indexed')
-    // A held verdict for some other page changes nothing.
-    const other = { 'https://cercol.team/fr/blog/x/|crawled - currently not indexed|': '2026-09-24T05:01:00.000Z' }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, other)[0]).toContain('check it is indexed')
-    // A held verdict that carries a canonical names it.
-    const withCanonical = { 'https://cercol.team/de/blog/b/|page with redirect|https://cercol.team/de/blog/b': '2026-09-24T05:01:00.000Z' }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, withCanonical)[0]).toContain('indexes https://cercol.team/de/blog/b instead')
-    // The day's snapshot still wins over the memory when both know the URL.
-    const ix = { problems: [{ url: 'https://cercol.team/de/blog/b/', state: 'crawled - currently not indexed', googleCanonical: null }] }
-    const [fresh] = languageActions({ fresh: [gap] }, 'https://cercol.team', ix, reported)
-    expect(fresh).toContain('crawled - currently not indexed')
-    expect(fresh).not.toContain('2026-09-24')
-  })
-  // The reported memory holds only problems, so a gap URL inspected and
-  // found indexed (PASS) fell through to "check it is indexed" exactly as
-  // if it had never been asked: the 2026-11-12 and 2026-11-13 briefs both
-  // sent the operator to Search Console for gap URLs with clean mechanical
-  // audits. The inspected memory's answer turns the line into a copy task.
-  it('carries a pass from the inspected memory instead of asking', () => {
-    const inspected = { 'https://cercol.team/de/blog/b/': { at: '2026-11-10T05:01:00.000Z', state: 'pass' } }
-    const [line] = languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, {}, inspected)
-    expect(line).toContain('predict about 10')
-    expect(line).toContain('2026-11-10')
-    expect(line).toContain('indexed and competing as itself')
-    expect(line).not.toContain('check it is indexed')
-    // A pre-2026-11-13 stamp (bare ISO string) carries no answer and
-    // cannot claim one.
-    const legacy = { 'https://cercol.team/de/blog/b/': '2026-11-10T05:01:00.000Z' }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, {}, legacy)[0]).toContain('check it is indexed')
-    // An answer for some other page changes nothing.
-    const other = { 'https://cercol.team/fr/blog/x/': { at: '2026-11-10T05:01:00.000Z', state: 'pass' } }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, {}, other)[0]).toContain('check it is indexed')
-    // A problem state here is the snapshot's and the reported hold's job;
-    // this memory only ever adds the pass.
-    const problem = { 'https://cercol.team/de/blog/b/': { at: '2026-11-10T05:01:00.000Z', state: 'crawled - currently not indexed' } }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', { problems: [] }, {}, problem)[0]).toContain('check it is indexed')
-    // The day's snapshot wins over a stale pass: the verdict moved.
-    const ix = { problems: [{ url: 'https://cercol.team/de/blog/b/', state: 'crawled - currently not indexed', googleCanonical: null }] }
-    expect(languageActions({ fresh: [gap] }, 'https://cercol.team', ix, {}, inspected)[0]).toContain('crawled - currently not indexed')
-  })
-  it('hands the caller the URL its line absorbs', () => {
-    expect(languageGapUrl({ fresh: [gap] })).toBe('https://cercol.team/de/blog/b/')
-    expect(languageGapUrl({ fresh: [] })).toBeNull()
-    expect(languageGapUrl(null)).toBeNull()
   })
 })
 
@@ -898,6 +828,28 @@ describe('content wave ranking', () => {
     const out = rankWave(gsc, [], 8, exclude)
     expect(out).toHaveLength(8)
     expect(out.map((w) => w.slug)).toEqual(['a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'])
+  })
+})
+
+import { waveExtras } from '../src/jobs/daily.js'
+describe('content wave lanes', () => {
+  const row = (lang, slug, impressions) => ({ lang, slug, impressions, clicks: 0, pos: 5, reads: 1, enImpressions: 9 })
+  const ranked = [row('es', 'a', 500), row('en', 'b', 400), row('ca', 'c', 20), row('da', 'd', 10), row('ca', 'e', 5)]
+  const top = ranked.slice(0, 2)
+  it('adds the best Catalan and Danish pair the exposure cut never reaches', () => {
+    const out = waveExtras(ranked, top)
+    expect(out.map((p) => `${p.lang}|${p.slug}|${p.lane}`)).toEqual(['ca|c|small', 'da|d|small'])
+    // A language already in the top gets no second pair.
+    expect(waveExtras(ranked, ranked.slice(0, 3)).map((p) => p.lang)).toEqual(['da'])
+  })
+  it('adds the worst language gaps, with what Google last answered', () => {
+    const gaps = [{ lang: 'fr', slug: 'h', expected: 332 }, { lang: 'es', slug: 'a', expected: 90 }, { lang: 'de', slug: 'k', expected: 20 }, { lang: 'de', slug: 'm', expected: 9 }]
+    const inspected = { 'https://cercol.team/fr/blog/h/': { at: '2026-12-01T05:00:00Z', state: 'crawled - currently not indexed' } }
+    const out = waveExtras(ranked, top, gaps, new Set(['de|k']), inspected).filter((p) => p.lane === 'gap')
+    // es|a is already proposed, de|k was reviewed inside the window.
+    expect(out.map((p) => `${p.lang}|${p.slug}`)).toEqual(['fr|h', 'de|m'])
+    expect(out[0]).toMatchObject({ impressions: 0, expected: 332, google: 'crawled - currently not indexed' })
+    expect(out[1].google).toBeNull()
   })
 })
 
