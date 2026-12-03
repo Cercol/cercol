@@ -53,9 +53,9 @@ export function usePageMeta({ title, description, ogTitle, ogDescription, image,
     // `path` is the language-neutral page path (e.g. "/about/"). The
     // canonical points to the locale-prefixed version that owns this view,
     // so /es/about/ and /about?lang=es both canonicalise to /es/about/.
-    // An English-only page (localized: false) canonicalises to the bare
-    // path whatever the reader's language: /new-moon?lang=fr must not
-    // claim /fr/new-moon/, which is not a route.
+    // An English-only page (localized: false, Full Moon) canonicalises to
+    // the bare path whatever the reader's language: /full-moon?lang=fr must
+    // not claim /fr/full-moon/, which is not a route.
     const cleanPath = withTrailingSlash(path)
     const locale = localized ? currentLocale() : 'en'
     const canonicalUrl = `${BASE}${withTrailingSlash(localizedPath(cleanPath, locale))}`

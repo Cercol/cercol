@@ -19,12 +19,13 @@ describe('navHref', () => {
     expect(navHref({ to: '/blog/some-article' }, 'da')).toBe('/da/blog/some-article')
     expect(navHref({ to: '/sample/full-moon' }, 'es')).toBe('/es/sample/full-moon')
     expect(navHref({ to: '/' }, 'fr')).toBe('/fr/')
+    // The two public test pages have a route per language since 2026-12-03.
+    expect(navHref({ to: '/new-moon' }, 'da')).toBe('/da/new-moon')
+    expect(navHref({ to: '/first-quarter' }, 'ca')).toBe('/ca/first-quarter')
   })
 
   it('sends English-only destinations through ?lang=, never a phantom prefix', () => {
     for (const lang of LOCALES) {
-      expect(navHref({ to: '/new-moon' }, lang)).toBe(`/new-moon?lang=${lang}`)
-      expect(navHref({ to: '/first-quarter' }, lang)).toBe(`/first-quarter?lang=${lang}`)
       expect(navHref({ to: '/full-moon' }, lang)).toBe(`/full-moon?lang=${lang}`)
       expect(navHref({ to: '/groups' }, lang)).toBe(`/groups?lang=${lang}`)
     }

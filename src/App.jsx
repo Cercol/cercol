@@ -99,10 +99,17 @@ class ErrorBoundary extends Component {
 }
 
 // Top-level public pages that exist in every language as a real path
-// (prerendered per locale). Home is keyed by '/'. The instrument-taking
-// pages, witness flow, auth, account and admin are intentionally excluded:
-// they are interactive/private/per-token and are not indexable SEO targets.
+// (prerendered per locale). Home is keyed by '/'. The witness flow, auth,
+// account and admin are intentionally excluded: they are private or
+// per-token. New Moon and First Quarter are here since 2026-12-03: they
+// were English-only on the reasoning that an interactive page is not a
+// search target, but they are the only pages that answer a search for a
+// free personality test, and a Danish or Catalan searcher had no page to
+// land on except the home. Their results pages and Full Moon (which
+// redirects an anonymous visitor to /auth) stay unprefixed.
 const TOP_LEVEL_PAGES = [
+  { path: '/new-moon',      element: <NewMoonPage /> },
+  { path: '/first-quarter', element: <FirstQuarterPage /> },
   { path: '/about',       element: <AboutPage /> },
   { path: '/instruments', element: <InstrumentsPage /> },
   { path: '/roles',       element: <RolesPage /> },

@@ -104,12 +104,13 @@ export const META_LINKS = [
  * TOP_LEVEL_PAGES in App.jsx plus the home page and the blog, which is
  * everything the router declares under /<lang> and the prerenderer emits
  * per locale; a sync test in src/lib/__tests__/navigation.test.js keeps
- * the two lists identical. The instrument-taking pages and the account
- * pages are deliberately not routed per locale (interactive, not SEO
- * targets), so they are not here.
+ * the two lists identical. Full Moon, the results pages, groups and the
+ * account pages are not routed per locale (private or behind sign-in), so
+ * they are not here. New Moon and First Quarter are, since 2026-12-03.
  */
 export const LOCALIZED_PATHS = [
   '/', '/about', '/instruments', '/roles', '/science', '/faq', '/privacy',
+  '/new-moon', '/first-quarter',
   '/sample', '/sample/full-moon', '/for-organizations', '/for-facilitators',
   '/blog',
 ]

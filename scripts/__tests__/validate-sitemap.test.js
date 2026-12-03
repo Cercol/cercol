@@ -19,10 +19,11 @@ describe('validate_sitemap', () => {
     const { incomplete } = languageCoverage(['/blog/a/'])
     expect(incomplete).toEqual([{ path: '/blog/a/', missing: ['ca', 'es', 'fr', 'de', 'da'] }])
   })
-  it('exempts the English-only instrument pages from language coverage', () => {
-    // /new-moon and /first-quarter have no /<lang> route: one <loc> each is
-    // the correct shape, not a coverage gap.
-    const { incomplete } = languageCoverage(['/new-moon/', '/first-quarter/'])
-    expect(incomplete).toEqual([])
+  it('holds the instrument pages to the same coverage as every other page', () => {
+    // They were exempt while they were English-only (2026-09-12 to
+    // 2026-12-03). They have a route per language now, so a lone <loc> is
+    // a gap again.
+    const { incomplete } = languageCoverage(['/new-moon/'])
+    expect(incomplete).toEqual([{ path: '/new-moon/', missing: ['ca', 'es', 'fr', 'de', 'da'] }])
   })
 })
