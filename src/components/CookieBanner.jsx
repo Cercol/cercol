@@ -11,11 +11,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { colors } from '../design/tokens'
+import { navHref } from '../lib/navigation'
 
 const STORAGE_KEY = 'cercol-cookies-ok'
 
 export default function CookieBanner() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(STORAGE_KEY) === '1'
   )
@@ -37,7 +38,7 @@ export default function CookieBanner() {
       <p className="text-xs text-white/70 leading-relaxed">
         {t('cookies.notice')}{' '}
         <a
-          href="/privacy"
+          href={navHref({ to: '/privacy' }, i18n.language)}
           className="underline text-white/90 hover:text-white transition-colors"
         >
           {t('cookies.learnMore')}
