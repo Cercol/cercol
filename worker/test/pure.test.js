@@ -323,7 +323,14 @@ describe('blog edge cache', () => {
   })
 })
 
-import { isAutomated } from '../src/writes.js'
+import { isAutomated, networkOf } from '../src/writes.js'
+describe('the network an event came from', () => {
+  it('is the AS number and organisation, or null outside Cloudflare', () => {
+    expect(networkOf({ cf: { asn: 3352, asOrganization: 'Telefonica De Espana' } })).toBe('3352 Telefonica De Espana')
+    expect(networkOf({ cf: { asn: 3352 } })).toBe('3352')
+    expect(networkOf({})).toBe(null)
+  })
+})
 describe('automated clients', () => {
   // A browser user agent from a rented server is a renderer, not a reader.
   it('keeps hosting networks out of the funnel, and home and relay networks in', () => {

@@ -64,9 +64,9 @@ const AUTOMATED_UA = [
  * Relay exits through them, and those are real Safari readers.
  *
  * ponytail: a fixed list of the large hosts, chosen without seeing which
- * networks the single-page readers come from (nothing stores it). If the
- * flat hourly rate survives this, log request.cf.asOrganization for a day
- * and extend the list from what it shows.
+ * networks the single-page readers come from (nothing stores it). The
+ * one-page pattern survived it (96% before and after), so events now carry
+ * their network (networkOf below, schema 008): extend the list from that.
  */
 const HOSTING_ASN = new Set([
   16509, 14618,   // Amazon
@@ -91,6 +91,16 @@ export function isAutomated(request) {
   return AUTOMATED_UA.some((t) => ua.includes(t)) || HOSTING_ASN.has(Number(request.cf?.asn))
 }
 
+/**
+ * The network a request came from, "<AS number> <organisation>", or null
+ * outside Cloudflare (tests, local dev). Stored with each event so the
+ * hosting list above can grow from what the one-page readers actually use.
+ */
+export function networkOf(request) {
+  const { asn, asOrganization } = request.cf ?? {}
+  return asn ? `${asn} ${asOrganization ?? ''}`.trim().slice(0, 120) : null
+}
+
 /** The bearer's payload when present and valid, else null. Never throws. */
 export async function optionalUser(env, request) {
   const tok = bearerFrom(request)
@@ -104,10 +114,10 @@ export async function recordEvent(env, request) {
   if (!EVENT_NAMES.has(body.name)) return httpError(400, 'Unknown event name')
   if (isAutomated(request)) return Response.json({ ok: true, stored: false })
   await env.DB.prepare(
-    `INSERT INTO events (id, name, slug, instrument, lang, path, anon_id, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO events (id, name, slug, instrument, lang, path, anon_id, created_at, network)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(uuid(), body.name, body.slug ?? null, body.instrument ?? null, body.lang ?? null,
-         body.path ?? null, body.anon_id ?? null, now()).run()
+         body.path ?? null, body.anon_id ?? null, now(), networkOf(request)).run()
   return Response.json({ ok: true, stored: true })
 }
 
