@@ -111,6 +111,20 @@ export function dayBounds(now = new Date()) {
 
 async function count(db, sql, ...a) { return Number((await db.prepare(sql).bind(...a).first())?.n || 0) }
 
+/**
+ * Readers of a slug that day who left any trace beyond the landing pair:
+ * a CTA click, a test start, or a page_view of a different path. Exported
+ * for the engagement test; the EXISTS probe must stay on the anon_id index
+ * (events_anon_created_idx) or it re-reads the day window once per reader.
+ */
+export const ENGAGED_READERS_SQL = `SELECT COUNT(DISTINCT e.anon_id) AS n FROM events e
+   WHERE e.name='article_view' AND e.slug = ?1 AND e.anon_id IS NOT NULL
+     AND e.created_at >= ?2 AND e.created_at < ?3
+     AND EXISTS (SELECT 1 FROM events o
+        WHERE o.anon_id = e.anon_id AND o.created_at >= ?2 AND o.created_at < ?3
+          AND (o.name IN ('cta_click', 'witness_cta', 'test_start')
+               OR (o.name = 'page_view' AND o.path IS NOT NULL AND o.path <> e.path)))`
+
 export async function gatherProduct(db, b) {
   const Y = [iso(b.y0), iso(b.y1)], W = [iso(b.w0), iso(b.w1)]
   const pair = async (sql) => [await count(db, sql, ...Y), await count(db, sql, ...W)]
@@ -190,7 +204,22 @@ export async function gatherProduct(db, b) {
   const ctaBySlug = Object.fromEntries((await q(`SELECT slug, COUNT(*) AS n FROM events
       WHERE name='cta_click' AND slug IS NOT NULL AND created_at >= ? AND created_at < ? GROUP BY slug`, ...Y))
     .map((r) => [r.slug, Number(r.n)]))
-  const takingOff = reads.filter((r) => r.y >= 5 && r.y >= 3 * r.avg7).map((r) => [titles[r.slug] || r.slug, r.slug, r.y, r.avg7, ctaBySlug[r.slug] || 0])
+  // A crawler that executes JS, carries an ordinary browser user agent from
+  // a network not on HOSTING_ASN and takes a fresh anon_id on every fetch
+  // passes every ingestion filter and counts here as that many distinct
+  // readers. The 2026-12-03 "spike" was exactly that: five anon_ids, each
+  // one page_view plus one article_view of the same path and nothing else,
+  // evenly spaced through the small hours. A single person arriving from a
+  // shared link can look like that too, but a whole spike of them never
+  // does: a real take-off contains at least someone who touched a second
+  // page, a CTA or a test. So a candidate becomes a take-off only when at
+  // least one of its readers that day did anything beyond the landing pair.
+  const takeoffCandidates = reads.filter((r) => r.y >= 5 && r.y >= 3 * r.avg7).slice(0, 3)
+  const takingOff = []
+  for (const r of takeoffCandidates) {
+    const engaged = await count(db, ENGAGED_READERS_SQL, r.slug, ...Y)
+    if (engaged > 0) takingOff.push([titles[r.slug] || r.slug, r.slug, r.y, r.avg7, ctaBySlug[r.slug] || 0])
+  }
   // The takeoff is detected per slug because a story spiking is one story,
   // but the readers arrive per language, and the line used to credit them
   // all to the English page: on 2026-10-13 six of the eight readers it sent
