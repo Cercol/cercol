@@ -337,6 +337,7 @@ describe('automated clients', () => {
     const from = (asn) => isAutomated({ headers: new Headers({ 'user-agent': 'Mozilla/5.0 (Macintosh) Chrome/148.0 Safari/537.36' }), cf: asn == null ? undefined : { asn } })
     expect(from(16509)).toBe(true)   // Amazon
     expect(from(24940)).toBe(true)   // Hetzner
+    expect(from(4837)).toBe(true)    // the Henan crawler's carrier
     expect(from(3352)).toBe(false)   // a residential carrier
     expect(from(13335)).toBe(false)  // Cloudflare: iCloud Private Relay exits here
     expect(from(null)).toBe(false)   // no cf object (tests, local dev)

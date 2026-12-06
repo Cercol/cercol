@@ -64,9 +64,10 @@ const AUTOMATED_UA = [
  * Relay exits through them, and those are real Safari readers.
  *
  * ponytail: a fixed list of the large hosts, chosen without seeing which
- * networks the single-page readers come from (nothing stores it). The
- * one-page pattern survived it (96% before and after), so events now carry
- * their network (networkOf below, schema 008): extend the list from that.
+ * networks the single-page readers come from (nothing stores it). Events
+ * carry their network since 2026-12-04 (networkOf below, schema 008), and
+ * the first two days showed the rest of the one-page readers to be a long
+ * tail of home carriers, one visitor each: people, who read and leave.
  */
 const HOSTING_ASN = new Set([
   16509, 14618,   // Amazon
@@ -84,6 +85,11 @@ const HOSTING_ASN = new Set([
   51167,          // Contabo
   60781, 28753,   // Leaseweb
   12876,          // Scaleway
+  // Not a host, but the one network the stored column singled out: in the
+  // two days to 2026-12-06 it was 27 of 71 visitors, each a fresh anon_id
+  // loading one Catalan, Danish or French article from Henan and nothing
+  // else. Real readers on this carrier are lost with it.
+  4837,           // China Unicom backbone
 ])
 
 export function isAutomated(request) {
