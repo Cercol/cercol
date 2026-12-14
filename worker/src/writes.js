@@ -90,6 +90,9 @@ const HOSTING_ASN = new Set([
   // loading one Catalan, Danish or French article from Henan and nothing
   // else. Real readers on this carrier are lost with it.
   4837,           // China Unicom backbone
+  // On 2026-12-12 four anon_ids here posted 170 events in a day, 23 of the
+  // week's 35 test starts, and finished none.
+  24651,          // SIA GEEDO
 ])
 
 export function isAutomated(request) {

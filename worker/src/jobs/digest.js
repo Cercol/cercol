@@ -212,7 +212,11 @@ export async function gatherBigQuery(env, { ws, we, ps, pe }) {
     const gt = `\`${p}.${sg}.searchdata_url_impression\``
     const totals = await bq(env, `SELECT SUM(impressions) AS impressions, SUM(clicks) AS clicks FROM ${gt} WHERE data_date BETWEEN '${cwS}' AND '${cwE}'`)
     // Prior week, for the KPI row's week-over-week delta (plan step tz4).
-    const prevTotals = await bq(env, `SELECT SUM(clicks) AS clicks FROM ${gt} WHERE data_date BETWEEN '${pwS}' AND '${pwE}'`)
+    // The export lags ~48h, so the current week is short of its last days when
+    // this runs. Compare it with the same days of the week before, not the
+    // whole of it: the full week made every digest read as a fall (73 clicks
+    // on 2026-12-07 were 84 a week later).
+    const prevTotals = await bq(env, `SELECT SUM(clicks) AS clicks FROM ${gt} WHERE data_date >= '${pwS}' AND data_date <= DATE_SUB((SELECT MAX(data_date) FROM ${gt} WHERE data_date BETWEEN '${cwS}' AND '${cwE}'), INTERVAL 7 DAY)`)
     seo.clicks_prev = Number(prevTotals[0]?.clicks || 0)
     const tq = await bq(env, `SELECT query, SUM(impressions) AS impressions, SUM(clicks) AS clicks, AVG(sum_position/impressions) AS pos FROM ${gt} WHERE data_date BETWEEN '${cwS}' AND '${cwE}' AND query IS NOT NULL GROUP BY query ORDER BY impressions DESC LIMIT 10`)
     const movers = await bq(env, `WITH cur AS (SELECT url, SAFE_DIVIDE(SUM(sum_position), SUM(impressions)) AS pos FROM ${gt} WHERE data_date BETWEEN '${cwS}' AND '${cwE}' GROUP BY url),
