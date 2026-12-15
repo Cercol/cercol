@@ -1,0 +1,63 @@
+name: Merge growth PRs
+
+# The daily routine may not merge, and its growth step is one small pull
+# request a day on a `growth/*` branch. Left for a person, the step of the
+# day waits on that person and the next one cannot stack on it. The operator
+# decided on 2026-12-15 that these merge on their own once CI passes.
+#
+# The safety is in what this refuses, not in a review: any file on the deny
+# list below, or a diff too large to be "one small step", is left open for a
+# person exactly as before.
+#
+# Runs on workflow_run, so the gate is always the copy of this file on main:
+# a pull request cannot loosen it, and `.github/` is on the deny list too.
+#
+# A merge made with GITHUB_TOKEN does not fire the push-triggered deploys, so
+# they are dispatched here.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      startsWith(github.event.workflow_run.head_branch, 'growth/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge when every file is allowed and the diff is small
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          # Schema, instrument items and scoring, accounts and sign-in,
+          # payments, deploy config, dependencies, build scripts, CI, policy.
+          DENY: '^(\.github/|worker/schema/|db/|sql/|api/|web/|scripts/|src/data/|src/utils/.*scoring|src/context/Auth|src/pages/Auth|worker/src/(auth|jwt|stripe|scoring|norms|admin|db)\.js$|worker/wrangler\.jsonc$|package(-lock)?\.json$|\.env|CLAUDE\.md$|docs/policies/)'
+          MAX_LINES: '400'
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json number,headRefOid -q ".[] | select(.headRefOid == \"$SHA\") | .number")
+          if [ -z "$pr" ]; then echo "No open PR on $BRANCH at $SHA."; exit 0; fi
+          files=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json files -q '.files[].path')
+          lines=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json additions,deletions -q '.additions + .deletions')
+          denied=$(echo "$files" | grep -E "$DENY" || true)
+          if [ -n "$denied" ] || [ "$lines" -gt "$MAX_LINES" ]; then
+            echo "Left for a person. Denied files: ${denied:-none}. Lines changed: $lines (limit $MAX_LINES)."
+            gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body "Not merged automatically. Files outside the allowed set: $(echo ${denied:-none}). Lines changed: $lines (limit $MAX_LINES). Waiting for a person."
+            exit 0
+          fi
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"
+          if echo "$files" | grep -qv '^worker/'; then
+            gh workflow run deploy-frontend.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
+          if echo "$files" | grep -q '^worker/'; then
+            gh workflow run deploy-worker.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
