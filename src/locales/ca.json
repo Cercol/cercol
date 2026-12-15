@@ -1600,7 +1600,18 @@
     "failed": "No ha funcionat. Torna-ho a provar d'ací a un moment.",
     "roundProgress": "Ronda en marxa: {{done}} de {{total}} valoracions fetes.",
     "roundWaitingOn": "Encara falten: {{names}}",
-    "roundResend": "Recorda-ho a qui falta"
+    "roundResend": "Recorda-ho a qui falta",
+    "linkLabel": "O compartix un sol enllaç. Qui l'òbriga i inicie sessió s'unix a l'equip.",
+    "linkButton": "Copia l'enllaç d'invitació",
+    "linkCopied": "Enllaç copiat."
+  },
+  "join": {
+    "title": "Unix-te a {{name}}",
+    "body": "La resta de membres veuran el teu nom i, quan l'hages fet, el teu resultat del {{instrument}}.",
+    "cta": "Unix-te a l'equip",
+    "signIn": "Inicia sessió per a unir-te",
+    "signInNote": "Un compte gratuït, perquè l'equip sàpia qui és qui.",
+    "missing": "Este enllaç ja no funciona. Demana'n un de nou a qui te l'ha enviat."
   },
   "accuracy": {
     "heading": "Fins a quin punt et descriu això?",

@@ -8,7 +8,7 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { inviteToGroup, removeGroupMember, startWitnessRound } from '../lib/api'
+import { inviteToGroup, removeGroupMember, startWitnessRound, getGroupJoinLink } from '../lib/api'
 import { Card, Button, SectionLabel } from './ui'
 
 /** Round progress across the whole team, or null when no round has run. */
@@ -30,6 +30,7 @@ export default function GroupOwnerTools({ groupId, pending = [], members = [], o
   const [emails, setEmails] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
+  const [link, setLink] = useState('')
 
   // One action at a time, and always report the outcome: these all send
   // email to real people, so a silent failure is worse than a slow button.
@@ -99,6 +100,36 @@ export default function GroupOwnerTools({ groupId, pending = [], members = [], o
           ).then(() => setEmails(''))}
         >
           {t('groupTools.invite')}
+        </Button>
+      </div>
+
+      {/* One link for the whole team: of the people invited by email, four
+          in ten never accepted. The link stays on screen once fetched, for
+          the browser that refuses the clipboard. */}
+      <div className="flex flex-col gap-2 border-t border-gray-100 pt-4">
+        <p className="text-xs text-gray-500">{t('groupTools.linkLabel')}</p>
+        {link && (
+          <input
+            type="text"
+            readOnly
+            value={link}
+            onFocus={e => e.target.select()}
+            aria-label={t('groupTools.linkButton')}
+            className="border border-gray-200 rounded px-3 py-2 text-sm text-gray-700"
+          />
+        )}
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => run(async () => {
+            const { token } = await getGroupJoinLink(groupId)
+            const url = `${window.location.origin}/groups/join/${token}`
+            setLink(url)
+            await navigator.clipboard?.writeText(url).catch(() => {})
+            return {}
+          }, 'groupTools.linkCopied')}
+        >
+          {t('groupTools.linkButton')}
         </Button>
       </div>
 

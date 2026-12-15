@@ -1600,7 +1600,18 @@
     "failed": "That did not work. Try again in a moment.",
     "roundProgress": "Round in progress: {{done}} of {{total}} ratings done.",
     "roundWaitingOn": "Still waiting on: {{names}}",
-    "roundResend": "Remind the people still missing"
+    "roundResend": "Remind the people still missing",
+    "linkLabel": "Or share one link. Anyone who opens it and signs in joins the team.",
+    "linkButton": "Copy join link",
+    "linkCopied": "Link copied."
+  },
+  "join": {
+    "title": "Join {{name}}",
+    "body": "The other members will see your name and, once you have taken it, your {{instrument}} result.",
+    "cta": "Join the team",
+    "signIn": "Sign in to join",
+    "signInNote": "A free account, so the team can tell who is who.",
+    "missing": "This link no longer works. Ask whoever sent it for a new one."
   },
   "accuracy": {
     "heading": "How well does this describe you?",

@@ -27,7 +27,7 @@ worker/
     email-ui.js          # email design kit on mm-design tokens (brief and digest render through it)
     i18n/emails.json     # the string table for the transactional emails, six languages
     witness.js           # Witness sessions, public completion, aggregate reporting
-    groups.js            # groups, invitations, witness rounds, Last Quarter report data
+    groups.js            # groups, invitations (email or one join link), witness rounds, Last Quarter report data
     scoring.js           # server-side role scoring for the group report, on the frontend engine
     norms.js             # empirical norms from D1, cached in KV
     stripe.js            # checkout session and the completion webhook, signature by WebCrypto

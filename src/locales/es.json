@@ -1600,7 +1600,18 @@
     "failed": "No ha funcionado. Vuelve a intentarlo en un momento.",
     "roundProgress": "Ronda en marcha: {{done}} de {{total}} valoraciones hechas.",
     "roundWaitingOn": "Aún faltan: {{names}}",
-    "roundResend": "Recordar a quien falta"
+    "roundResend": "Recordar a quien falta",
+    "linkLabel": "O comparte un solo enlace. Quien lo abra e inicie sesión se une al equipo.",
+    "linkButton": "Copiar enlace de invitación",
+    "linkCopied": "Enlace copiado."
+  },
+  "join": {
+    "title": "Únete a {{name}}",
+    "body": "El resto de miembros verá tu nombre y, cuando lo hayas hecho, tu resultado de {{instrument}}.",
+    "cta": "Unirme al equipo",
+    "signIn": "Inicia sesión para unirte",
+    "signInNote": "Una cuenta gratuita, para que el equipo sepa quién es quién.",
+    "missing": "Este enlace ya no funciona. Pide uno nuevo a quien te lo envió."
   },
   "accuracy": {
     "heading": "¿Hasta qué punto te describe esto?",

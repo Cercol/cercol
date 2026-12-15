@@ -1600,7 +1600,18 @@
     "failed": "Cela n'a pas fonctionné. Réessayez dans un instant.",
     "roundProgress": "Tour en cours : {{done}} évaluations sur {{total}} terminées.",
     "roundWaitingOn": "Il manque encore : {{names}}",
-    "roundResend": "Relancer les personnes manquantes"
+    "roundResend": "Relancer les personnes manquantes",
+    "linkLabel": "Ou partagez un seul lien. Toute personne qui l'ouvre et se connecte rejoint l'équipe.",
+    "linkButton": "Copier le lien d'invitation",
+    "linkCopied": "Lien copié."
+  },
+  "join": {
+    "title": "Rejoindre {{name}}",
+    "body": "Les autres membres verront votre nom et, une fois que vous l'aurez passé, votre résultat au {{instrument}}.",
+    "cta": "Rejoindre l'équipe",
+    "signIn": "Se connecter pour rejoindre l'équipe",
+    "signInNote": "Un compte gratuit, pour que l'équipe sache qui est qui.",
+    "missing": "Ce lien ne fonctionne plus. Demandez-en un nouveau à la personne qui vous l'a envoyé."
   },
   "accuracy": {
     "heading": "Dans quelle mesure cela vous décrit-il ?",

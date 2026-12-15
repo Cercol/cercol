@@ -24,7 +24,7 @@ import {
 import { createSessions, getSession, completeSession, roleCheck, mySessions, myContributions, resetSessions } from './witness.js'
 import {
   createGroup, inviteToGroup, removeMember, startWitnessRound, myGroups, pendingInvitations,
-  acceptInvitation, declineInvitation, reportData,
+  acceptInvitation, declineInvitation, reportData, joinLink, joinInfo, joinByLink,
 } from './groups.js'
 import { createCheckout, stripeWebhook } from './stripe.js'
 import { outreachWebhook, facilitatorDrafts, facilitatorSend } from './jobs/outreach.js'
@@ -88,6 +88,9 @@ const ROUTES = [
   { method: 'POST', pattern: /^\/groups$/, handler: (env, m, req, ctx) => createGroup(env, req, ctx), gated: true },
   { method: 'GET', pattern: /^\/groups\/mine$/, handler: (env, m, req) => myGroups(env, req), gated: true },
   { method: 'GET', pattern: /^\/groups\/pending$/, handler: (env, m, req) => pendingInvitations(env, req), gated: true },
+  { method: 'GET', pattern: /^\/groups\/join\/([^/]+)$/, handler: (env, m) => joinInfo(env, m[1]) },
+  { method: 'POST', pattern: /^\/groups\/join\/([^/]+)$/, handler: (env, m, req) => joinByLink(env, req, m[1]), gated: true },
+  { method: 'POST', pattern: /^\/groups\/([^/]+)\/join-link$/, handler: (env, m, req) => joinLink(env, req, m[1]), gated: true },
   { method: 'POST', pattern: /^\/groups\/([^/]+)\/invite$/, handler: (env, m, req, ctx) => inviteToGroup(env, req, m[1], ctx), gated: true },
   { method: 'DELETE', pattern: /^\/groups\/([^/]+)\/members$/, handler: (env, m, req) => removeMember(env, req, m[1]), gated: true },
   { method: 'POST', pattern: /^\/groups\/([^/]+)\/witness-round$/, handler: (env, m, req, ctx) => startWitnessRound(env, req, m[1], ctx), gated: true },

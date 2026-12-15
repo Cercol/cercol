@@ -1600,7 +1600,18 @@
     "failed": "Det virkede ikke. Prøv igen om et øjeblik.",
     "roundProgress": "Runde i gang: {{done}} af {{total}} vurderinger færdige.",
     "roundWaitingOn": "Mangler stadig: {{names}}",
-    "roundResend": "Mind dem der mangler"
+    "roundResend": "Mind dem der mangler",
+    "linkLabel": "Eller del ét link. Alle, der åbner det og logger ind, kommer med i teamet.",
+    "linkButton": "Kopiér invitationslink",
+    "linkCopied": "Link kopieret."
+  },
+  "join": {
+    "title": "Bliv en del af {{name}}",
+    "body": "De andre medlemmer kan se dit navn og, når du har gennemført det, dit resultat fra {{instrument}}.",
+    "cta": "Bliv en del af teamet",
+    "signIn": "Log ind for at være med",
+    "signInNote": "En gratis konto, så teamet kan se, hvem der er hvem.",
+    "missing": "Dette link virker ikke længere. Bed den, der sendte det, om et nyt."
   },
   "accuracy": {
     "heading": "Hvor godt beskriver det dig?",

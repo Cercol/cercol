@@ -59,6 +59,7 @@ const BlogArticlePage = lazy(() => import('./pages/blog/BlogArticlePage'))
 // ── Share landing (prerendered per role; previews the user's animal) ──────────
 const SharePage = lazy(() => import('./pages/SharePage'))
 const ComparePage = lazy(() => import('./pages/ComparePage'))
+const JoinGroupPage = lazy(() => import('./pages/JoinGroupPage'))
 
 // ── Admin (never part of the public bundle) ───────────────────────────────────
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
@@ -245,6 +246,8 @@ function AppContent() {
           <Route path="/profile"    element={<RequireAuth><ProfilePage /></RequireAuth>} />
           <Route path="/groups"     element={<RequireAuth><GroupsPage /></RequireAuth>} />
           <Route path="/groups/:id" element={<RequireAuth><LastQuarterPage /></RequireAuth>} />
+          {/* Not behind RequireAuth: the page itself says which team and asks for sign-in */}
+          <Route path="/groups/join/:token" element={<Suspense fallback={null}><JoinGroupPage /></Suspense>} />
 
           {/* Documentation */}
           <Route path="/about"       element={<AboutPage />} />

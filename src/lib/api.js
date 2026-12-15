@@ -350,6 +350,33 @@ export async function inviteToGroup(groupId, emails) {
 }
 
 /**
+ * getGroupJoinLink — the group's one join link token. Owner only.
+ * @param {string} groupId
+ * @returns {Promise<{token: string}>}
+ */
+export async function getGroupJoinLink(groupId) {
+  return authFetch(`/groups/${groupId}/join-link`, { method: 'POST' })
+}
+
+/**
+ * getJoinInfo — the name of the group a join link leads to. Public.
+ * @param {string} token
+ * @returns {Promise<{name: string}>}
+ */
+export async function getJoinInfo(token) {
+  return publicFetch(`/groups/join/${encodeURIComponent(token)}`)
+}
+
+/**
+ * joinGroupByLink — make the signed-in user an active member.
+ * @param {string} token
+ * @returns {Promise<{id: string, name: string}>}
+ */
+export async function joinGroupByLink(token) {
+  return authFetch(`/groups/join/${encodeURIComponent(token)}`, { method: 'POST' })
+}
+
+/**
  * removeGroupMember — drop a member or a pending invitation. Owner only.
  * @param {string} groupId
  * @param {{ email?: string, memberId?: string }} target

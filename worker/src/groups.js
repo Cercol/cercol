@@ -1,6 +1,6 @@
 /**
- * Groups: create, invite, remove, witness round, list, accept, decline,
- * and the Last Quarter report data.
+ * Groups: create, invite (by email or by one join link), remove, witness
+ * round, list, accept, decline, and the Last Quarter report data.
  *
  * # Spec: docs/architecture/backend.md
  *
@@ -98,6 +98,51 @@ export async function inviteToGroup(env, request, groupId, ctx) {
   const creatorName = await displayName(env.DB, user.sub, user.email)
   await sendInvitations(env, ctx, invited, name, creatorName)
   return Response.json({ invited, errors })
+}
+
+// A link can be forwarded further than the owner meant, and a witness round
+// emails every member about every other one. Past this a team is not one.
+const JOIN_LINK_MAX_MEMBERS = 30
+
+/** POST /groups/<id>/join-link — owner only. One link per group, made on first ask. */
+export async function joinLink(env, request, groupId) {
+  const user = await requireUser(env, request)
+  if (user instanceof Response) return user
+  const name = await assertOwner(env.DB, groupId, user.sub)
+  if (name instanceof Response) return name
+  await env.DB.prepare(`UPDATE groups SET join_token = ? WHERE id = ? AND join_token IS NULL`).bind(randomToken(18), groupId).run()
+  const g = await env.DB.prepare(`SELECT join_token FROM groups WHERE id = ?`).bind(groupId).first()
+  return Response.json({ token: g.join_token })
+}
+
+/** GET /groups/join/<token> — public, and only the name: what the visitor is about to join. */
+export async function joinInfo(env, token) {
+  const g = await env.DB.prepare(`SELECT name FROM groups WHERE join_token = ?`).bind(token).first()
+  return g ? Response.json({ name: g.name }) : httpError(404, 'Link not found')
+}
+
+/** POST /groups/join/<token> — the signed-in holder of the link becomes an active member. */
+export async function joinByLink(env, request, token) {
+  const user = await requireUser(env, request)
+  if (user instanceof Response) return user
+  const db = env.DB
+  const g = await db.prepare(`SELECT id, name FROM groups WHERE join_token = ?`).bind(token).first()
+  if (!g) return httpError(404, 'Link not found')
+  await ensureProfile(db, user.sub, user.email)
+  // An email invitation already waiting for this person becomes the
+  // membership, so the link never leaves a second row for the same member.
+  const claimed = await db.prepare(
+    `UPDATE group_members SET user_id = ?1, status = 'active', joined_at = coalesce(joined_at, ?2)
+      WHERE group_id = ?3 AND (user_id = ?1 OR (user_id IS NULL AND lower(invited_email) = ?4))`
+  ).bind(user.sub, now(), g.id, (user.email || '').toLowerCase()).run()
+  if (!claimed.meta?.changes) {
+    const n = await db.prepare(`SELECT count(*) AS n FROM group_members WHERE group_id = ? AND status = 'active'`).bind(g.id).first()
+    if ((n?.n ?? 0) >= JOIN_LINK_MAX_MEMBERS) return httpError(409, 'Group is full')
+    await db.prepare(
+      `INSERT INTO group_members (group_id, user_id, status, invited_at, joined_at) VALUES (?, ?, 'active', ?, ?)`
+    ).bind(g.id, user.sub, now(), now()).run()
+  }
+  return Response.json({ id: g.id, name: g.name })
 }
 
 /** DELETE /groups/<id>/members?email=|member_id= — owner only, never self. */

@@ -1600,7 +1600,18 @@
     "failed": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
     "roundProgress": "Runde läuft: {{done}} von {{total}} Bewertungen erledigt.",
     "roundWaitingOn": "Es fehlen noch: {{names}}",
-    "roundResend": "Fehlende Personen erinnern"
+    "roundResend": "Fehlende Personen erinnern",
+    "linkLabel": "Oder teile einen einzigen Link. Wer ihn öffnet und sich anmeldet, tritt dem Team bei.",
+    "linkButton": "Beitrittslink kopieren",
+    "linkCopied": "Link kopiert."
+  },
+  "join": {
+    "title": "{{name}} beitreten",
+    "body": "Die anderen Mitglieder sehen deinen Namen und, sobald du es abgeschlossen hast, dein Ergebnis im {{instrument}}.",
+    "cta": "Dem Team beitreten",
+    "signIn": "Anmelden und beitreten",
+    "signInNote": "Ein kostenloses Konto, damit das Team weiß, wer wer ist.",
+    "missing": "Dieser Link funktioniert nicht mehr. Bitte die Person, die ihn geschickt hat, um einen neuen."
   },
   "accuracy": {
     "heading": "Wie gut beschreibt dich das?",
