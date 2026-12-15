@@ -3,6 +3,28 @@
 const SWAP_TIMEOUT_MS = 4000
 
 /**
+ * Is the prerendered markup in the document the page being asked for?
+ *
+ * A route with no file of its own (/compare, /groups/join/..., /auth/callback,
+ * a results page) is answered with index.html, which is the prerendered HOME.
+ * Kept on screen, it showed the home page to someone opening a comparison or
+ * a team's join link, for as long as the route took to render an <h1>, or the
+ * whole timeout when it never renders one. The snapshot's canonical says which
+ * page it is; when that is not this address, there is nothing worth keeping.
+ * No canonical at all means an unknown shell: keep the old behaviour.
+ */
+export function shellIsFor(pathname, doc = document) {
+  const norm = (p) => p.replace(/\/+$/, '') || '/'
+  const href = doc.querySelector('link[rel="canonical"]')?.getAttribute('href')
+  if (!href) return true
+  try {
+    return norm(new URL(href, 'https://cercol.team').pathname) === norm(pathname)
+  } catch {
+    return true
+  }
+}
+
+/**
  * Keep the prerendered page on screen until the app has the same page ready.
  *
  * createRoot empties its container before it renders, and every route is a

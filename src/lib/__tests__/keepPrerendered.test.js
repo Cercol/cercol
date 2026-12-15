@@ -4,7 +4,7 @@
 // longer than the timeout.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { keepPrerendered } from '../keepPrerendered'
+import { keepPrerendered, shellIsFor } from '../keepPrerendered'
 
 afterEach(() => vi.useRealTimers())
 
@@ -20,6 +20,25 @@ function page() {
   }
   return { live, shell, deps, render: (hasH1) => { ready = hasH1; notify() } }
 }
+
+describe('shellIsFor', () => {
+  const doc = (href) => ({ querySelector: () => (href == null ? null : { getAttribute: () => href }) })
+
+  it('keeps a snapshot of the page being asked for, trailing slash or not', () => {
+    expect(shellIsFor('/share/R03/', doc('https://cercol.team/share/R03/'))).toBe(true)
+    expect(shellIsFor('/share/R03', doc('https://cercol.team/share/R03/'))).toBe(true)
+    expect(shellIsFor('/', doc('https://cercol.team/'))).toBe(true)
+  })
+
+  it('drops the home snapshot served for a route with no file of its own', () => {
+    expect(shellIsFor('/compare', doc('https://cercol.team/'))).toBe(false)
+    expect(shellIsFor('/groups/join/abc', doc('https://cercol.team/'))).toBe(false)
+  })
+
+  it('keeps an unknown shell, as before', () => {
+    expect(shellIsFor('/compare', doc(null))).toBe(true)
+  })
+})
 
 describe('keepPrerendered', () => {
   it('mounts the app hidden and swaps when the route has its h1', () => {

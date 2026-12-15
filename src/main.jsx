@@ -6,7 +6,7 @@ import 'mm-design/tokens/spacing.css'
 import './i18n'
 import './index.css'
 import App from './App.jsx'
-import { keepPrerendered } from './lib/keepPrerendered'
+import { keepPrerendered, shellIsFor } from './lib/keepPrerendered'
 
 const mount = (el) => createRoot(el).render(
   <StrictMode>
@@ -16,6 +16,6 @@ const mount = (el) => createRoot(el).render(
 
 const root = document.getElementById('root')
 if (root) {
-  if (root.firstElementChild) keepPrerendered(root, mount)
+  if (root.firstElementChild && shellIsFor(window.location.pathname)) keepPrerendered(root, mount)
   else mount(root)
 }

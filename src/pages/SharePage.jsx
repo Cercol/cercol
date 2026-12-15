@@ -66,6 +66,10 @@ export default function SharePage() {
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-10 sm:py-16 flex flex-col gap-8">
+      {/* The route's one <h1>. Without it the prerendered snapshot, whose test
+          link knows nothing of the comparison, stayed on screen for four
+          seconds (lib/keepPrerendered.js) and took the visitor's click. */}
+      <h1 className="sr-only">{t('share.title', { role: name })}</h1>
       <RoleCard role={roleId} roleName={name} roleEssence={essence} />
       <div className="text-center">
         <p className="text-sm text-gray-500 mb-4">{t(comparable ? 'share.compareTagline' : 'share.tagline')}</p>

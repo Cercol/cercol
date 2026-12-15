@@ -45,7 +45,7 @@ export default function JoinGroupPage() {
       <div className="w-full max-w-md">
         <Card className="shadow-sm p-8 text-center flex flex-col gap-4">
           {state === 'missing' ? (
-            <p className="text-sm text-gray-600 leading-relaxed">{t('join.missing')}</p>
+            <h1 className="text-sm font-normal text-gray-600 leading-relaxed">{t('join.missing')}</h1>
           ) : (
             <>
               <SectionLabel color="blue">{t('lastQuarter.title')}</SectionLabel>
