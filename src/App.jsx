@@ -58,6 +58,7 @@ const BlogArticlePage = lazy(() => import('./pages/blog/BlogArticlePage'))
 
 // ── Share landing (prerendered per role; previews the user's animal) ──────────
 const SharePage = lazy(() => import('./pages/SharePage'))
+const ComparePage = lazy(() => import('./pages/ComparePage'))
 
 // ── Admin (never part of the public bundle) ───────────────────────────────────
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
@@ -248,6 +249,8 @@ function AppContent() {
 
           {/* Share landing — prerendered per role, previews the user's animal */}
           <Route path="/share/:roleId" element={<Suspense fallback={null}><SharePage /></Suspense>} />
+          {/* Two results side by side, everything in the URL */}
+          <Route path="/compare" element={<Suspense fallback={null}><ComparePage /></Suspense>} />
 
           {/* Legal */}
           <Route path="/privacy" element={<PrivacyPage />} />

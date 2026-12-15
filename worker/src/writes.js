@@ -28,7 +28,11 @@ import { ensureProfile, httpError, jsonBody, now, uuid } from './db.js'
 // results page (the how-others-see-you card). The front end of the witness
 // funnel, where witness_cta is its back end; the day-15 review found the
 // funnel had no entry lever at all.
-const EVENT_NAMES = new Set(['article_view', 'cta_click', 'test_start', 'test_progress', 'page_view', 'witness_cta', 'save_result_cta', 'witness_invite_cta'])
+// share_click is the share button on a results page (slug 'result') or the
+// send-the-comparison-back button (slug 'compare'); share_cta is the test
+// button on the /share landing. Together they say whether a result brings a
+// second person, which nothing measured before 2026-12-15.
+const EVENT_NAMES = new Set(['article_view', 'cta_click', 'test_start', 'test_progress', 'page_view', 'witness_cta', 'save_result_cta', 'witness_invite_cta', 'share_click', 'share_cta'])
 
 // api/blog.py: _AUTOMATED_UA. Every entry is a self-identifying token; a bare
 // "bot" is deliberately absent because it matches the CUBOT phone brand.

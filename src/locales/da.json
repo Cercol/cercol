@@ -368,7 +368,9 @@
       "heading": "Vil du have et mere fuldstændigt billede?",
       "body": "Første Kvarter Cèrcol giver dig 5 dimensioner opdelt i 30 facetter.",
       "cta": "Start Første Kvarter Cèrcol"
-    }
+    },
+    "compare": "Sammenlign dig med en anden",
+    "compareHint": "Send dit link til en ven eller en kollega. Vedkommende svarer på ti spørgsmål og ser jeres to profiler side om side. Uden konto, og linket indeholder kun dine fem scorer."
   },
   "fq": {
     "subtitle": "Første Kvarter Cèrcol",
@@ -905,7 +907,21 @@
     "title": "Min Cèrcol-rolle: {{role}}",
     "tagline": "Nysgerrig på din egen profil? Se dine fem dimensioner i en gratis 2-minutters test, uden konto.",
     "cta": "Tag den gratis test",
-    "text": "Jeg er en {{role}} på Cèrcol. Se dine fem dimensioner gratis:"
+    "text": "Jeg er en {{role}} på Cèrcol. Se dine fem dimensioner gratis:",
+    "compareTagline": "Tag den gratis test på 2 minutter, og se jeres to profiler side om side. Uden konto.",
+    "compareCta": "Tag testen og sammenlign"
+  },
+  "compare": {
+    "title": "Jer to, side om side",
+    "pageTitle": "To Cèrcol-profiler, side om side",
+    "you": "Dig",
+    "them": "Den anden",
+    "sender": "Den, der sendte det",
+    "receiver": "Den, der fik det",
+    "note": "Ti spørgsmål giver en grov skitse. En lille forskel mellem to bjælker betyder ikke meget; en stor er en samtale værd.",
+    "sendBack": "Send sammenligningen tilbage",
+    "sendBackHint": "Vedkommende har delt sit resultat med dig. Send dette tilbage, så vedkommende også kan se begge profiler.",
+    "shareText": "Her er vores to Cèrcol-profiler, side om side:"
   },
   "roles": {
     "beta_label": "Beta · Teoretisk model",

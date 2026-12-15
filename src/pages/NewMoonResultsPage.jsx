@@ -10,15 +10,17 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DOMAIN_KEYS } from '../data/domains'
 import { decodeScores, CLIPBOARD_FEEDBACK_MS } from '../utils/share-url'
-import { shareResult } from '../utils/role-share'
+import { shareResult, shareLink } from '../utils/role-share'
+import { sideFromScores, readVs, buildComparePath } from '../utils/compare'
 import { radarScoreToPercent, radarScoreLabel } from '../utils/new-moon-scoring'
 import { logResult } from '../utils/logger'
+import { trackEvent } from '../lib/api'
 import AccuracyRating from '../components/AccuracyRating'
 import { useAuth } from '../context/AuthContext'
 import { colors } from '../design/tokens'
 import { Card, Button, SectionLabel } from '../components/ui'
 import { NewMoonIcon } from '../components/MoonIcons'
-import { DimensionRow, ReportPageHeader, RadarDataCard, MethodologyNote } from '../components/report'
+import { DimensionRow, ReportPageHeader, RadarDataCard, MethodologyNote, CompareCard } from '../components/report'
 import InstrumentNudge from '../components/InstrumentNudge'
 import SaveResultCard from '../components/SaveResultCard'
 
@@ -30,6 +32,7 @@ export default function NewMoonResultsPage() {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [copied, setCopied] = useState(false)
+  const [sentBack, setSentBack] = useState(false)
   // Set once the result row exists; the accuracy question needs its id.
   const [resultId, setResultId] = useState(null)
   const loggedRef = useRef(false)
@@ -70,6 +73,23 @@ export default function NewMoonResultsPage() {
     }, 'newMoon')
   }
 
+  // The reader arrived from someone's shared result: put the two side by
+  // side, and offer to send the pair back so the sharer sees it too.
+  const me = sideFromScores(scores, 'newMoon')
+  const them = me ? readVs() : null
+
+  function handleSendBack() {
+    trackEvent('share_click', { instrument: 'newMoon', slug: 'compare' })
+    shareLink({
+      title: t('compare.pageTitle'),
+      text: t('compare.shareText'),
+      url: `${window.location.origin}${buildComparePath(me, them)}`,
+    }, () => {
+      setSentBack(true)
+      setTimeout(() => setSentBack(false), CLIPBOARD_FEEDBACK_MS)
+    })
+  }
+
   const domainKeys = DOMAIN_KEYS
 
   return (
@@ -83,6 +103,21 @@ export default function NewMoonResultsPage() {
           title={t('newMoonResults.title')}
           subtitle={t('newMoonResults.subtitle')}
         />
+
+        {/* ── Side by side with whoever shared their result ── */}
+        {them && (
+          <Card accent="blue" className="shadow-sm p-5 sm:p-8 flex flex-col gap-6">
+            <SectionLabel color="blue">{t('compare.title')}</SectionLabel>
+            <CompareCard a={me} b={them} aLabel={t('compare.you')} bLabel={t('compare.them')} t={t} />
+            <p className="text-xs leading-relaxed" style={{ color: colors.textMuted }}>{t('compare.note')}</p>
+            <div>
+              <Button variant="primary" onClick={handleSendBack} className="w-full shadow-sm">
+                {sentBack ? t('newMoonResults.copied') : t('compare.sendBack')}
+              </Button>
+              <p className="mt-2 text-xs" style={{ color: colors.textMuted }}>{t('compare.sendBackHint')}</p>
+            </div>
+          </Card>
+        )}
 
         {/* ── Radar + domain rows ── */}
         <section>
@@ -120,6 +155,17 @@ export default function NewMoonResultsPage() {
           </RadarDataCard>
         </section>
 
+        {/* ── The one action that brings a second person ── */}
+        <Card className="shadow-sm p-5 flex flex-col gap-3">
+          <SectionLabel color="blue">{t('newMoonResults.compare')}</SectionLabel>
+          <p className="text-sm leading-relaxed" style={{ color: colors.textMuted }}>
+            {t('newMoonResults.compareHint')}
+          </p>
+          <Button variant="primary" onClick={handleShare} className="shadow-sm">
+            {copied ? t('newMoonResults.copied') : t('newMoonResults.compare')}
+          </Button>
+        </Card>
+
         {/* ── Save-to-account bridge: only for a result just taken, which is
              the one that exists in the database with no owner ── */}
         {fromTest && <SaveResultCard instrument="newMoon" />}
@@ -129,9 +175,6 @@ export default function NewMoonResultsPage() {
 
         {/* ── Actions row ── */}
         <div className="flex gap-3">
-          <Button variant="primary" onClick={handleShare} className="flex-1 shadow-sm">
-            {copied ? t('newMoonResults.copied') : t('newMoonResults.share')}
-          </Button>
           <Button variant="secondary" onClick={() => navigate('/')}>
             {t('newMoonResults.retake')}
           </Button>

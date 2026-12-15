@@ -368,7 +368,9 @@
       "heading": "Want a fuller picture?",
       "body": "First Quarter Cèrcol gives you 5 dimensions broken into 30 facets.",
       "cta": "Start First Quarter Cèrcol"
-    }
+    },
+    "compare": "Compare with someone",
+    "compareHint": "Send your link to a friend or a colleague. They answer ten questions and see the two of you side by side. No account, and the link carries only your five scores."
   },
   "fq": {
     "subtitle": "First Quarter Cèrcol",
@@ -905,7 +907,21 @@
     "title": "My Cèrcol role: {{role}}",
     "tagline": "Curious about your own profile? See your five dimensions in a free 2-minute test, no account.",
     "cta": "Take the free test",
-    "text": "I'm a {{role}} on Cèrcol. See your own five dimensions free:"
+    "text": "I'm a {{role}} on Cèrcol. See your own five dimensions free:",
+    "compareTagline": "Take the free 2-minute test and see the two of you side by side. No account.",
+    "compareCta": "Take the test and compare"
+  },
+  "compare": {
+    "title": "The two of you, side by side",
+    "pageTitle": "Two Cèrcol profiles, side by side",
+    "you": "You",
+    "them": "Them",
+    "sender": "Who sent this",
+    "receiver": "Who it was sent to",
+    "note": "Ten questions give a rough sketch. A small gap between two bars means little; a large one is worth a conversation.",
+    "sendBack": "Send the comparison back",
+    "sendBackHint": "They shared their result with you. Send this back so they see both profiles too.",
+    "shareText": "Here are our two Cèrcol profiles, side by side:"
   },
   "roles": {
     "beta_label": "Beta · Theoretical model",

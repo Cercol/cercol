@@ -368,7 +368,9 @@
       "heading": "Vous voulez une image plus complète ?",
       "body": "Cèrcol de Premier Quartier vous donne 5 dimensions décomposées en 30 facettes.",
       "cta": "Commencer Cèrcol de Premier Quartier"
-    }
+    },
+    "compare": "Se comparer à quelqu'un",
+    "compareHint": "Envoyez votre lien à un ami ou à un collègue. Cette personne répond à dix questions et voit vos deux profils côte à côte. Sans compte, et le lien ne contient que vos cinq scores."
   },
   "fq": {
     "subtitle": "Cèrcol de Premier Quartier",
@@ -905,7 +907,21 @@
     "title": "Mon rôle Cèrcol : {{role}}",
     "tagline": "Curieux de votre propre profil ? Découvrez vos cinq dimensions dans un test gratuit de 2 minutes, sans compte.",
     "cta": "Faire le test gratuit",
-    "text": "Je suis un {{role}} sur Cèrcol. Découvrez vos cinq dimensions gratuitement :"
+    "text": "Je suis un {{role}} sur Cèrcol. Découvrez vos cinq dimensions gratuitement :",
+    "compareTagline": "Faites le test gratuit de 2 minutes et voyez vos deux profils côte à côte. Sans compte.",
+    "compareCta": "Faire le test et comparer"
+  },
+  "compare": {
+    "title": "Vous deux, côte à côte",
+    "pageTitle": "Deux profils Cèrcol, côte à côte",
+    "you": "Vous",
+    "them": "L'autre personne",
+    "sender": "Qui l'a envoyé",
+    "receiver": "Qui l'a reçu",
+    "note": "Dix questions donnent une esquisse. Un petit écart entre deux barres ne signifie pas grand-chose ; un grand écart mérite une conversation.",
+    "sendBack": "Renvoyer la comparaison",
+    "sendBackHint": "Cette personne a partagé son résultat avec vous. Renvoyez-lui ceci pour qu'elle voie aussi les deux profils.",
+    "shareText": "Voici nos deux profils Cèrcol, côte à côte :"
   },
   "roles": {
     "beta_label": "Bêta · Modèle théorique",

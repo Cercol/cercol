@@ -368,7 +368,9 @@
       "heading": "Vols una visió més completa?",
       "body": "El Cèrcol de Quart Creixent desglossa les 5 dimensions en 30 facetes.",
       "cta": "Fer el Cèrcol de Quart Creixent"
-    }
+    },
+    "compare": "Compara't amb algú",
+    "compareHint": "Envia el teu enllaç a un amic o a un company. Respondrà deu preguntes i veurà els dos perfils costat per costat. Sense compte, i l'enllaç només porta les teues cinc puntuacions."
   },
   "fq": {
     "subtitle": "Cèrcol de Quart Creixent",
@@ -905,7 +907,21 @@
     "title": "El meu rol Cèrcol: {{role}}",
     "tagline": "Tens curiositat pel teu propi perfil? Mira les teves cinc dimensions en un test gratuït de 2 minuts, sense compte.",
     "cta": "Fes el test gratuït",
-    "text": "Sóc un {{role}} a Cèrcol. Mira les teves cinc dimensions gratis:"
+    "text": "Sóc un {{role}} a Cèrcol. Mira les teves cinc dimensions gratis:",
+    "compareTagline": "Fes el test gratuït de 2 minuts i mira els dos perfils costat per costat. Sense compte.",
+    "compareCta": "Fes el test i compara"
+  },
+  "compare": {
+    "title": "Els dos, costat per costat",
+    "pageTitle": "Dos perfils Cèrcol, costat per costat",
+    "you": "Tu",
+    "them": "L'altra persona",
+    "sender": "Qui ho ha enviat",
+    "receiver": "Qui ho ha rebut",
+    "note": "Deu preguntes donen un esbós. Una diferència menuda entre dues barres vol dir poc; una de gran mereix una conversa.",
+    "sendBack": "Torna-li la comparació",
+    "sendBackHint": "T'ha compartit el seu resultat. Envia-li açò perquè també veja els dos perfils.",
+    "shareText": "Ací tens els nostres dos perfils Cèrcol, costat per costat:"
   },
   "roles": {
     "beta_label": "Beta · Model teòric",

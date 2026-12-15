@@ -8,6 +8,8 @@
  */
 import { computeRole } from './role-scoring'
 import { encodeScores } from './share-url'
+import { codeFor } from './compare'
+import { trackEvent } from '../lib/api'
 import { ROLE_IDS } from '../data/roles'
 
 /** Re-exported so existing importers keep their `from '../role-share'` path.
@@ -33,7 +35,10 @@ export function buildSharePath(scores, instrument = null) {
   const { role } = computeRole(scores, instrument)
   // The encoded scores stay on the instrument's own scale so the landing page
   // renders the same numbers the user saw; only the role is scale-corrected.
-  return `/share/${role}?r=${encodeScores(scores)}`
+  // ?i= names the instrument, so the landing can put a second person's
+  // result next to this one on a common scale (utils/compare.js).
+  const code = codeFor(instrument)
+  return `/share/${role}?r=${encodeScores(scores)}${code ? `&i=${code}` : ''}`
 }
 
 /**
@@ -50,11 +55,22 @@ export function shareResult(scores, t, onCopied, instrument = null) {
   const { role } = computeRole(scores, instrument)
   const roleName = t(`roles.${role}.name`)
   const url = `${window.location.origin}${buildSharePath(scores, instrument)}`
-  const data = {
+  trackEvent('share_click', { instrument, slug: 'result' })
+  shareLink({
     title: t('share.title', { role: roleName }),
     text: t('share.text', { role: roleName }),
     url,
-  }
+  }, onCopied)
+}
+
+/**
+ * shareLink — hand a link to the Web Share API, or copy it when there is none.
+ * @param {{title: string, text: string, url: string}} data
+ * @param {() => void} [onCopied]  called after a successful clipboard fallback
+ */
+export function shareLink(data, onCopied) {
+  if (typeof window === 'undefined') return
+  const { url } = data
   if (navigator.share) {
     navigator.share(data).catch(() => {})
   } else if (navigator.clipboard) {

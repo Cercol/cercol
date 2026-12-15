@@ -368,7 +368,9 @@
       "heading": "¿Quieres una imagen más completa?",
       "body": "Cèrcol de Cuarto Creciente te ofrece 5 dimensiones divididas en 30 facetas.",
       "cta": "Comenzar Cèrcol de Cuarto Creciente"
-    }
+    },
+    "compare": "Compárate con alguien",
+    "compareHint": "Envía tu enlace a un amigo o a un compañero. Responderá a diez preguntas y verá los dos perfiles uno al lado del otro. Sin cuenta, y el enlace solo lleva tus cinco puntuaciones."
   },
   "fq": {
     "subtitle": "Cèrcol de Cuarto Creciente",
@@ -905,7 +907,21 @@
     "title": "Mi rol Cèrcol: {{role}}",
     "tagline": "¿Curiosidad por tu propio perfil? Mira tus cinco dimensiones en un test gratuito de 2 minutos, sin cuenta.",
     "cta": "Haz el test gratis",
-    "text": "Soy un {{role}} en Cèrcol. Mira tus cinco dimensiones gratis:"
+    "text": "Soy un {{role}} en Cèrcol. Mira tus cinco dimensiones gratis:",
+    "compareTagline": "Haz el test gratuito de 2 minutos y mira los dos perfiles uno al lado del otro. Sin cuenta.",
+    "compareCta": "Haz el test y compara"
+  },
+  "compare": {
+    "title": "Los dos, uno al lado del otro",
+    "pageTitle": "Dos perfiles Cèrcol, uno al lado del otro",
+    "you": "Tú",
+    "them": "La otra persona",
+    "sender": "Quién lo ha enviado",
+    "receiver": "Quién lo ha recibido",
+    "note": "Diez preguntas dan un esbozo. Una diferencia pequeña entre dos barras significa poco; una grande merece una conversación.",
+    "sendBack": "Devuélvele la comparación",
+    "sendBackHint": "Ha compartido su resultado contigo. Envíale esto para que también vea los dos perfiles.",
+    "shareText": "Aquí tienes nuestros dos perfiles Cèrcol, uno al lado del otro:"
   },
   "roles": {
     "beta_label": "Beta · Modelo teórico",

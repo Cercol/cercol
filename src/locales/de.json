@@ -368,7 +368,9 @@
       "heading": "Möchtest du ein vollständigeres Bild?",
       "body": "Cèrcol des Ersten Viertels gibt dir 5 Dimensionen, aufgeteilt in 30 Facetten.",
       "cta": "Cèrcol des Ersten Viertels starten"
-    }
+    },
+    "compare": "Vergleich dich mit jemandem",
+    "compareHint": "Schick deinen Link an jemanden aus dem Freundeskreis oder dem Team. Die Person beantwortet zehn Fragen und sieht eure beiden Profile nebeneinander. Ohne Konto, und der Link enthält nur deine fünf Werte."
   },
   "fq": {
     "subtitle": "Cèrcol des Ersten Viertels",
@@ -905,7 +907,21 @@
     "title": "Meine Cèrcol-Rolle: {{role}}",
     "tagline": "Neugierig auf dein eigenes Profil? Sieh deine fünf Dimensionen in einem kostenlosen 2-Minuten-Test, ohne Konto.",
     "cta": "Kostenlosen Test machen",
-    "text": "Ich bin ein {{role}} auf Cèrcol. Sieh deine fünf Dimensionen kostenlos:"
+    "text": "Ich bin ein {{role}} auf Cèrcol. Sieh deine fünf Dimensionen kostenlos:",
+    "compareTagline": "Mach den kostenlosen 2-Minuten-Test und sieh eure beiden Profile nebeneinander. Ohne Konto.",
+    "compareCta": "Test machen und vergleichen"
+  },
+  "compare": {
+    "title": "Ihr beide, nebeneinander",
+    "pageTitle": "Zwei Cèrcol-Profile, nebeneinander",
+    "you": "Du",
+    "them": "Die andere Person",
+    "sender": "Wer es geschickt hat",
+    "receiver": "Wer es bekommen hat",
+    "note": "Zehn Fragen ergeben eine grobe Skizze. Ein kleiner Abstand zwischen zwei Balken sagt wenig; ein großer ist ein Gespräch wert.",
+    "sendBack": "Vergleich zurückschicken",
+    "sendBackHint": "Diese Person hat ihr Ergebnis mit dir geteilt. Schick ihr das zurück, damit sie auch beide Profile sieht.",
+    "shareText": "Hier sind unsere beiden Cèrcol-Profile, nebeneinander:"
   },
   "roles": {
     "beta_label": "Beta · Theoretisches Modell",
