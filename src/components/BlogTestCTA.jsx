@@ -6,6 +6,13 @@
  * account. Facet articles are the exception and link to First Quarter Cercol
  * (/first-quarter), the instrument that returns facets.
  *
+ * Since 2026-12-15 the early card asks the first item of the ten-item test
+ * instead of offering a button: answering it opens the test on the second
+ * item with that answer kept (utils/first-answer.js). A button asks the
+ * reader to decide to take a test; a question only asks them to answer. The
+ * plain link stays under it, for the reader who would rather start from the
+ * top and for crawlers.
+ *
  * Until 2026-12-15 the end card went to First Quarter, on the hypothesis that
  * a reader who finished the article would commit to sixty items. The clicks
  * said otherwise; the numbers are next to the destination below.
@@ -19,10 +26,24 @@
  * which is why the dimension headings below name Depth and Vision rather than
  * Neuroticism and Openness even though the slugs they match do the opposite.
  */
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Card, SectionLabel, DisplayHeading } from './ui'
 import { navHref } from '../lib/navigation'
 import { trackEvent } from '../lib/api'
+import { TIPI_ITEMS } from '../data/new-moon'
+import { saveFirstAnswer } from '../utils/first-answer'
+import en from '../locales/en.json'
+import ca from '../locales/ca.json'
+import es from '../locales/es.json'
+import fr from '../locales/fr.json'
+import de from '../locales/de.json'
+import da from '../locales/da.json'
+
+// The item prefix, the "Question 1 of 10" line and the scale anchors are the
+// test page's own strings, read from the locale files by the article's
+// language (this component takes `lang` explicitly, see DIMENSION_LABEL).
+const LOCALES = { en, ca, es, fr, de, da }
+const SCALE = [1, 2, 3, 4, 5, 6, 7]
 
 // Localized copy. es/fr/de/da are flagged for human review in the PR.
 const COPY = {
@@ -169,6 +190,15 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
   // without it the funnel cannot say whether the early card or the
   // end-of-article one earned a click, which is the whole question this
   // split exists to answer.
+  const navigate = useNavigate()
+  const loc = LOCALES[l]
+  const asks = compact && !deep
+  const handleAnswer = (value) => {
+    saveFirstAnswer(value)
+    handleClick()
+    navigate(to)
+  }
+
   const handleClick = () => {
     trackEvent('cta_click', {
       slug,
@@ -188,10 +218,39 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
         {heading}
       </DisplayHeading>
       {!compact && <p className="text-sm text-gray-500 leading-relaxed mb-4">{deep ? c.deepP : c.p}</p>}
+      {asks && (
+        <div className="mb-3">
+          <p className="text-xs text-gray-500 mb-1">
+            {loc.newMoon.progress.replace('{{current}}', '1').replace('{{total}}', String(TIPI_ITEMS.length))}
+          </p>
+          <p className="text-sm text-gray-900 mb-3">
+            {loc.newMoon.itemPrefix}: <span className="font-semibold">{TIPI_ITEMS[0].text[l]}</span>
+          </p>
+          <div className="flex gap-1.5 max-w-sm">
+            {SCALE.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => handleAnswer(n)}
+                aria-label={`${n}: ${loc.scale7[n]}`}
+                className="flex-1 h-10 rounded border border-gray-300 bg-white text-sm font-semibold text-gray-700 transition-colors hover:border-[var(--mm-color-blue)] hover:bg-[var(--mm-color-interactive-hover-bg)]"
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-between max-w-sm mt-1 text-xs text-gray-500">
+            <span>{loc.scale7[1]}</span>
+            <span>{loc.scale7[7]}</span>
+          </div>
+        </div>
+      )}
       <Link
         to={to}
         onClick={handleClick}
-        className={`font-semibold inline-flex items-center justify-center transition-colors rounded text-sm bg-[var(--mm-color-blue)] text-white hover:opacity-90 ${compact ? 'px-4 py-2' : 'px-5 py-2.5'}`}
+        className={asks
+          ? 'text-xs text-gray-500 underline hover:text-gray-700 transition-colors'
+          : `font-semibold inline-flex items-center justify-center transition-colors rounded text-sm bg-[var(--mm-color-blue)] text-white hover:opacity-90 ${compact ? 'px-4 py-2' : 'px-5 py-2.5'}`}
       >
         {deep && !compact ? c.deepB : c.b}
       </Link>

@@ -28,6 +28,21 @@ describe('BlogTestCTA', () => {
     expect(htmlWith({ lang: 'en', compact: true })).toContain('href="/new-moon"')
   })
 
+  it('asks the first item on the early card, in the article language, and keeps the plain link', () => {
+    const out = htmlWith({ lang: 'ca', compact: true })
+    expect(out).toContain('Pregunta 1 de 10')
+    expect(out).toContain('Em veig com')
+    expect(out).toContain('Extravertit/da, entusiasta.')
+    expect(out.match(/<button/g)).toHaveLength(7)
+    expect(out).toContain('Totalment en desacord')
+    expect(out).toContain('href="/ca/new-moon"')
+  })
+
+  it('asks nothing on the end card or on a facet card', () => {
+    expect(html('en')).not.toContain('<button')
+    expect(htmlWith({ lang: 'en', compact: true, slug: 'what-is-a-facet-in-personality-psychology' })).not.toContain('<button')
+  })
+
   it('sends the end-of-article card to the two-minute test too', () => {
     // Reverted on 2026-12-15: nobody who took the end card to First Quarter
     // finished it. See the destination comment in the component.

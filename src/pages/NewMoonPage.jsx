@@ -19,6 +19,7 @@ import { useFeedbackContext } from '../context/FeedbackContext'
 import { useAuth } from '../context/AuthContext'
 import { getMyResults, anonymiseResult } from '../lib/api'
 import { useTrackTestStart, useTrackTestProgress } from '../hooks/useTrackTestStart'
+import { takeFirstAnswer } from '../utils/first-answer'
 import { usePageMeta } from '../hooks/usePageMeta'
 import QuestionCard from '../components/QuestionCard'
 import ProgressBar from '../components/ProgressBar'
@@ -108,13 +109,17 @@ export default function NewMoonPage() {
   }
 
   // ── Test state ─────────────────────────────────────────────────
-  const [showIntro, setShowIntro] = useState(true)
+  // A reader who answered the first item on an article card arrives with it
+  // answered: no intro (they have just used the scale), second item on screen,
+  // and Back still reaches the first one to change it.
+  const [first] = useState(takeFirstAnswer)
+  const [showIntro, setShowIntro] = useState(first == null)
   // A start is the taker pressing Begin, not the page loading: until
   // 2026-12-15 it fired on mount, so everyone who landed on the intro and
   // left was counted as having started and abandoned a test.
   useTrackTestStart('newMoon', !showIntro)
-  const [answers, setAnswers] = useState({})
-  const [current, setCurrent] = useState(0)
+  const [answers, setAnswers] = useState(first == null ? {} : { [TIPI_ITEMS[0].id]: first })
+  const [current, setCurrent] = useState(first == null ? 0 : 1)
 
   const item = TIPI_ITEMS[current]
   const answered = answers[item.id] ?? null

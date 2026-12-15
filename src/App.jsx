@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import i18n from './i18n'
 import { PATH_LANGS, localeFromPath } from './utils/locale'
 import { trackEvent, getAnonId } from './lib/api'
@@ -167,6 +167,21 @@ function usePageViewTracking() {
   }, [pathname])
 }
 
+/**
+ * Start every new page at its top. The router keeps the scroll offset across
+ * a navigation, so a reader who clicked a test card halfway down an article
+ * landed on the test scrolled past its heading, looking at the footer. Back
+ * and forward (POP) keep whatever the browser restores, and a link to an
+ * anchor keeps its target.
+ */
+function useScrollTopOnNavigate() {
+  const { pathname, hash } = useLocation()
+  const type = useNavigationType()
+  useEffect(() => {
+    if (type !== 'POP' && !hash) window.scrollTo(0, 0)
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 function AppContent() {
   const { itemContext } = useFeedbackContext()
   const { user, profile, loading, markOnboardingSeen } = useAuth()
@@ -174,6 +189,7 @@ function AppContent() {
   const [showOnboarding, setShowOnboarding] = useState(false)
   useLocaleSync()
   usePageViewTracking()
+  useScrollTopOnNavigate()
 
   // Show the onboarding modal once — on first sign-in for new users.
   useEffect(() => {
