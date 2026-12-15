@@ -1,22 +1,14 @@
 /**
  * BlogTestCTA — the bridge from an article to an instrument.
  *
- * Two variants, and they no longer send the reader to the same place:
+ * Two variants, a slim card early in the article and a larger one at its
+ * end. Both link to New Moon Cercol (/new-moon): ten items, two minutes, no
+ * account. Facet articles are the exception and link to First Quarter Cercol
+ * (/first-quarter), the instrument that returns facets.
  *
- *   compact — a slim card early in the article, linking to New Moon
- *             Cercol (/new-moon): ten items, two minutes, no account.
- *   full    — the end-of-article card, linking to First Quarter Cercol
- *             (/first-quarter): sixty items, thirty facets, also free and
- *             also no account.
- *
- * The split matches commitment to what the reader has already shown. Someone
- * who reached the end of a three thousand word article has demonstrated more
- * of it than someone two screens in, and First Quarter is the instrument that
- * returns a profile worth having: New Moon is a screener that the ranking
- * article itself describes as an orientation rather than a profile, and the
- * population norms it feeds are the least useful ones we hold. This is a
- * hypothesis about reader intent, not a measured result, and it is one prop
- * away from being reverted.
+ * Until 2026-12-15 the end card went to First Quarter, on the hypothesis that
+ * a reader who finished the article would commit to sixty items. The clicks
+ * said otherwise; the numbers are next to the destination below.
  *
  * Uses Card + SectionLabel from the ui kit. The action is a real <Link>
  * (crawlable, and lets the reader land on the test directly) styled like the
@@ -34,12 +26,12 @@ import { trackEvent } from '../lib/api'
 
 // Localized copy. es/fr/de/da are flagged for human review in the PR.
 const COPY = {
-  en: { h: 'See yourself in five dimensions.', b: 'Start the free test', s: 'See a sample report', deepP: 'Sixty items, about ten minutes. Five dimensions and 30 facets. Free, no account.', deepB: 'Start the 60-item test' },
-  ca: { h: "Mira't en cinc dimensions.", b: 'Comença el test gratuït', s: "Mira un informe d'exemple", deepP: 'Seixanta ítems, uns deu minuts. Cinc dimensions i 30 facetes. Gratuït, sense compte.', deepB: 'Comença el test de 60 ítems' },
-  es: { h: 'Mírate en cinco dimensiones.', b: 'Empieza el test gratis', s: 'Ver un informe de ejemplo', deepP: 'Sesenta ítems, unos diez minutos. Cinco dimensiones y 30 facetas. Gratis, sin cuenta.', deepB: 'Empieza el test de 60 ítems' },
-  fr: { h: 'Découvrez-vous en cinq dimensions.', b: 'Commencer le test gratuit', s: "Voir un rapport d'exemple", deepP: 'Soixante items, une dizaine de minutes. Cinq dimensions et 30 facettes. Gratuit, sans compte.', deepB: 'Commencer le test de 60 items' },
-  de: { h: 'Sieh dich in fünf Dimensionen.', b: 'Kostenlosen Test starten', s: 'Beispielbericht ansehen', deepP: 'Sechzig Items, etwa zehn Minuten. Fünf Dimensionen und 30 Facetten. Kostenlos, ohne Konto.', deepB: 'Test mit 60 Items starten' },
-  da: { h: 'Se dig selv i fem dimensioner.', b: 'Start den gratis test', s: 'Se en eksempelrapport', deepP: '60 items, omkring ti minutter. Fem dimensioner og 30 facetter. Gratis, uden konto.', deepB: 'Start testen med 60 items' },
+  en: { p: 'Ten questions, about two minutes. Free, no account.', h: 'See yourself in five dimensions.', b: 'Start the free test', s: 'See a sample report', deepP: 'Sixty items, about ten minutes. Five dimensions and 30 facets. Free, no account.', deepB: 'Start the 60-item test' },
+  ca: { p: 'Deu preguntes, uns dos minuts. Gratuït, sense compte.', h: "Mira't en cinc dimensions.", b: 'Comença el test gratuït', s: "Mira un informe d'exemple", deepP: 'Seixanta ítems, uns deu minuts. Cinc dimensions i 30 facetes. Gratuït, sense compte.', deepB: 'Comença el test de 60 ítems' },
+  es: { p: 'Diez preguntas, unos dos minutos. Gratis, sin cuenta.', h: 'Mírate en cinco dimensiones.', b: 'Empieza el test gratis', s: 'Ver un informe de ejemplo', deepP: 'Sesenta ítems, unos diez minutos. Cinco dimensiones y 30 facetas. Gratis, sin cuenta.', deepB: 'Empieza el test de 60 ítems' },
+  fr: { p: 'Dix questions, environ deux minutes. Gratuit, sans compte.', h: 'Découvrez-vous en cinq dimensions.', b: 'Commencer le test gratuit', s: "Voir un rapport d'exemple", deepP: 'Soixante items, une dizaine de minutes. Cinq dimensions et 30 facettes. Gratuit, sans compte.', deepB: 'Commencer le test de 60 items' },
+  de: { p: 'Zehn Fragen, etwa zwei Minuten. Kostenlos, ohne Konto.', h: 'Sieh dich in fünf Dimensionen.', b: 'Kostenlosen Test starten', s: 'Beispielbericht ansehen', deepP: 'Sechzig Items, etwa zehn Minuten. Fünf Dimensionen und 30 Facetten. Kostenlos, ohne Konto.', deepB: 'Test mit 60 Items starten' },
+  da: { p: 'Ti spørgsmål, omkring to minutter. Gratis, uden konto.', h: 'Se dig selv i fem dimensioner.', b: 'Start den gratis test', s: 'Se en eksempelrapport', deepP: '60 items, omkring ti minutter. Fem dimensioner og 30 facetter. Gratis, uden konto.', deepB: 'Start testen med 60 items' },
 }
 
 // Optional category-specific heading override. Localized to all six languages.
@@ -161,10 +153,15 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
   // offering thirty facets and sending the reader to the one instrument that
   // cannot produce a single one. The destination follows the promise: the
   // dimension headings are still honest on New Moon, the facet one is not.
-  const to = navHref(
-    { to: compact && !facetHeading ? '/new-moon' : '/first-quarter' },
-    l,
-  )
+  //
+  // Since 2026-12-15 the end-of-article card goes to New Moon as well. The
+  // split was a hypothesis and the clicks answered it: from 2026-10-19, 5
+  // readers took the end card to First Quarter and none finished (two left
+  // on its intro, three before item 13), while 5 of the 6 who took the early
+  // card to New Moon finished, and three of those went on to finish First
+  // Quarter afterwards. Facet articles keep First Quarter: 2 of 3 finished.
+  const deep = Boolean(facetHeading)
+  const to = navHref({ to: deep ? '/first-quarter' : '/new-moon' }, l)
 
   // Fire the funnel cta_click event, then let navigation proceed (no
   // preventDefault). Fire-and-forget: trackEvent swallows errors.
@@ -176,7 +173,7 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
     trackEvent('cta_click', {
       slug,
       lang,
-      instrument: compact ? 'newMoon' : 'firstQuarter',
+      instrument: deep ? 'firstQuarter' : 'newMoon',
       path: typeof window !== 'undefined' ? (window.location?.pathname ?? null) : null,
     })
   }
@@ -190,13 +187,13 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
       >
         {heading}
       </DisplayHeading>
-      {!compact && <p className="text-sm text-gray-500 leading-relaxed mb-4">{c.deepP}</p>}
+      {!compact && <p className="text-sm text-gray-500 leading-relaxed mb-4">{deep ? c.deepP : c.p}</p>}
       <Link
         to={to}
         onClick={handleClick}
         className={`font-semibold inline-flex items-center justify-center transition-colors rounded text-sm bg-[var(--mm-color-blue)] text-white hover:opacity-90 ${compact ? 'px-4 py-2' : 'px-5 py-2.5'}`}
       >
-        {compact ? c.b : c.deepB}
+        {deep && !compact ? c.deepB : c.b}
       </Link>
       {!compact && (
         <Link to={navHref({ to: '/sample' }, l)} className="block mt-3 text-xs text-gray-500 underline hover:text-gray-700 transition-colors">

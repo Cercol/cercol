@@ -73,7 +73,6 @@ const SCALE_POINTS = 5
 export default function FirstQuarterPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  useTrackTestStart('firstQuarter')
 
   // See NewMoonPage: without a per-page canonical the pre-rendered instrument
   // pages canonicalise to the home.
@@ -130,6 +129,8 @@ export default function FirstQuarterPage() {
   // because it changes every item and cannot be switched halfway.
   const [variant, setVariant] = useState(null)
   const [showIntro, setShowIntro] = useState(true)
+  // A start is the taker pressing Begin, not the page loading. See NewMoonPage.
+  useTrackTestStart('firstQuarter', !showIntro)
   const [blockIdx, setBlockIdx] = useState(0)
   const [itemInBlockIdx, setItemInBlockIdx] = useState(0)
   const [answers, setAnswers] = useState({})
@@ -146,7 +147,7 @@ export default function FirstQuarterPage() {
   const overallCurrent = blockIdx * ITEMS_PER_BLOCK + itemInBlockIdx + 1
 
   // Where a leaver stopped: one event per tenth of the instrument.
-  useTrackTestProgress('firstQuarter', overallCurrent, TOTAL_ITEMS)
+  useTrackTestProgress('firstQuarter', showIntro ? 0 : overallCurrent, TOTAL_ITEMS)
   const domainKey = DOMAIN_ORDER[blockIdx]
   const nextDomainKey = DOMAIN_ORDER[blockIdx + 1]
 

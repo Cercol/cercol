@@ -28,12 +28,11 @@ describe('BlogTestCTA', () => {
     expect(htmlWith({ lang: 'en', compact: true })).toContain('href="/new-moon"')
   })
 
-  it('sends the end-of-article card to the 60-item test', () => {
-    // The reader who got this far has shown more commitment than the one who
-    // saw the compact card, and First Quarter is the instrument that returns
-    // a profile rather than an orientation.
-    expect(html('en')).toContain('href="/first-quarter"')
-    expect(html('en')).not.toContain('href="/new-moon"')
+  it('sends the end-of-article card to the two-minute test too', () => {
+    // Reverted on 2026-12-15: nobody who took the end card to First Quarter
+    // finished it. See the destination comment in the component.
+    expect(html('en')).toContain('href="/new-moon"')
+    expect(html('en')).not.toContain('href="/first-quarter"')
   })
 
   it('keeps a non-English reader in their language', () => {
@@ -41,13 +40,13 @@ describe('BlogTestCTA', () => {
     // English test. Since 2026-12-03 the two test pages have a route per
     // language, like /fr/sample.
     for (const lang of ['ca', 'es', 'fr', 'de', 'da']) {
-      expect(htmlWith({ lang }), lang).toContain(`href="/${lang}/first-quarter"`)
+      expect(htmlWith({ lang }), lang).toContain(`href="/${lang}/new-moon"`)
       expect(htmlWith({ lang }), lang).toContain(`href="/${lang}/sample"`)
       expect(htmlWith({ lang, compact: true }), lang).toContain(`href="/${lang}/new-moon"`)
     }
     // English keeps the bare path, and an unknown language falls back to it.
-    expect(htmlWith({ lang: 'en' })).toContain('href="/first-quarter"')
-    expect(htmlWith({ lang: 'pt' })).toContain('href="/first-quarter"')
+    expect(htmlWith({ lang: 'en' })).toContain('href="/new-moon"')
+    expect(htmlWith({ lang: 'pt' })).toContain('href="/new-moon"')
   })
 
   it('overrides the heading for a matching category (teams, en)', () => {
@@ -72,14 +71,15 @@ describe('BlogTestCTA', () => {
 
   it('renders with a slug prop without breaking the link', () => {
     const out = htmlWith({ slug: 'some-article', lang: 'en' })
-    expect(out).toContain('href="/first-quarter"')
+    expect(out).toContain('href="/new-moon"')
     expect(out).toContain('See yourself in five dimensions.')
   })
 
   it('shows the English heading and button by default', () => {
     const out = html('en')
     expect(out).toContain('See yourself in five dimensions.')
-    expect(out).toContain('Start the 60-item test')
+    expect(out).toContain('Start the free test')
+    expect(out).toContain('Ten questions, about two minutes.')
   })
 
   it('shows locale-correct copy (ca)', () => {
@@ -88,7 +88,7 @@ describe('BlogTestCTA', () => {
 
   it('uses the corrected Danish character', () => {
     expect(htmlWith({ lang: 'da', compact: true })).toContain('gratis test')
-    expect(html('da')).toContain('facetter')
+    expect(html('da')).toContain('spørgsmål')
   })
 
   it('falls back to English for an unknown locale', () => {

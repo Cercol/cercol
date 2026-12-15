@@ -23,8 +23,8 @@ describe('test_start and the Full Moon gate', () => {
     expect(src).toMatch(/useTrackTestStart\('fullMoon',\s*gateState === 'ready'\)/)
   })
 
-  it('the ungated instruments keep firing on mount', () => {
-    expect(page('NewMoonPage.jsx')).toMatch(/useTrackTestStart\('newMoon'\)/)
-    expect(page('FirstQuarterPage.jsx')).toMatch(/useTrackTestStart\('firstQuarter'\)/)
+  it('the ungated instruments wait for the taker to press Begin', () => {
+    expect(page('NewMoonPage.jsx')).toMatch(/useTrackTestStart\('newMoon',\s*!showIntro\)/)
+    expect(page('FirstQuarterPage.jsx')).toMatch(/useTrackTestStart\('firstQuarter',\s*!showIntro\)/)
   })
 })

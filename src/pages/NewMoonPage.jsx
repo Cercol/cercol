@@ -82,9 +82,6 @@ export default function NewMoonPage() {
       .catch(() => setGateState('ready'))
   }, [user, authLoading]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // First-party funnel signal: the test page mounted. Fire-and-forget.
-  useTrackTestStart('newMoon')
-
   // The instrument pages are pre-rendered from the same index.html shell as
   // every other top-level page, so without this they would all ship the
   // home's title and canonical and Google would fold them into the home.
@@ -112,6 +109,10 @@ export default function NewMoonPage() {
 
   // ── Test state ─────────────────────────────────────────────────
   const [showIntro, setShowIntro] = useState(true)
+  // A start is the taker pressing Begin, not the page loading: until
+  // 2026-12-15 it fired on mount, so everyone who landed on the intro and
+  // left was counted as having started and abandoned a test.
+  useTrackTestStart('newMoon', !showIntro)
   const [answers, setAnswers] = useState({})
   const [current, setCurrent] = useState(0)
 
@@ -120,7 +121,7 @@ export default function NewMoonPage() {
   const isLast = current === TIPI_ITEMS.length - 1
 
   // Where a leaver stopped: one event per tenth of the instrument.
-  useTrackTestProgress('newMoon', current + 1, TIPI_ITEMS.length)
+  useTrackTestProgress('newMoon', showIntro ? 0 : current + 1, TIPI_ITEMS.length)
 
   // Publish current item to FeedbackContext so FeedbackButton can include it
   useEffect(() => {
