@@ -370,7 +370,8 @@
       "cta": "Fer el Cèrcol de Quart Creixent"
     },
     "compare": "Compara't amb algú",
-    "compareHint": "Envia el teu enllaç a un amic o a un company. Respondrà deu preguntes i veurà els dos perfils costat per costat. Sense compte, i l'enllaç només porta les teues cinc puntuacions."
+    "compareHint": "Envia el teu enllaç a un amic o a un company. Respondrà deu preguntes i veurà els dos perfils costat per costat. Sense compte, i l'enllaç només porta les teues cinc puntuacions.",
+    "compareCta": "Comparteix el meu enllaç"
   },
   "fq": {
     "subtitle": "Cèrcol de Quart Creixent",

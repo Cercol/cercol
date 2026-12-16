@@ -7,13 +7,15 @@
  * is in the URL: no account, no API, nothing stored.
  */
 import { useEffect } from 'react'
-import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { navHref } from '../lib/navigation'
 import usePageMeta from '../hooks/usePageMeta'
 import { parseSide } from '../utils/compare'
 import { Card } from '../components/ui'
-import { CompareCard, MethodologyNote } from '../components/report'
+import { CompareCard, MethodologyNote, ReportPageHeader } from '../components/report'
+import NextStep from '../components/NextStep'
+import { ShareIcon, NewMoonIcon } from '../components/MoonIcons'
 import { colors } from '../design/tokens'
 
 export default function ComparePage() {
@@ -39,22 +41,24 @@ export default function ComparePage() {
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-10 sm:py-16 flex flex-col gap-8">
-      <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: colors.textPrimary }}>
-        {t('compare.pageTitle')}
-      </h1>
+      <ReportPageHeader
+        icon={<ShareIcon size={18} style={{ color: colors.textMuted }} />}
+        eyebrow={t('home.newMoon.name')}
+        title={t('compare.pageTitle')}
+        subtitle={t('newMoonResults.subtitle')}
+      />
       <Card className="shadow-sm p-5 sm:p-8">
         <CompareCard a={a} b={b} aLabel={t('compare.sender')} bLabel={t('compare.receiver')} t={t} />
       </Card>
       <MethodologyNote>{t('compare.note')}</MethodologyNote>
-      <div className="text-center">
-        <p className="text-sm text-gray-500 mb-4">{t('share.tagline')}</p>
-        <Link
-          to={navHref({ to: '/new-moon' }, lang)}
-          className="font-semibold inline-flex items-center justify-center transition-colors rounded text-sm px-5 py-2.5 bg-[var(--mm-color-blue)] text-white hover:opacity-90"
-        >
-          {t('share.cta')}
-        </Link>
-      </div>
+      <NextStep
+        icon={NewMoonIcon}
+        label={t('nudge.nextUp')}
+        heading={t('home.newMoon.tagline')}
+        body={t('share.tagline')}
+        cta={t('share.cta')}
+        onClick={() => navigate(navHref({ to: '/new-moon' }, lang))}
+      />
     </main>
   )
 }

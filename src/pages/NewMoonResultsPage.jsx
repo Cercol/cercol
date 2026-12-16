@@ -10,7 +10,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DOMAIN_KEYS } from '../data/domains'
 import { decodeScores, CLIPBOARD_FEEDBACK_MS } from '../utils/share-url'
-import { shareResult, shareLink } from '../utils/role-share'
+import { shareLink } from '../utils/role-share'
 import { sideFromScores, readVs, buildComparePath } from '../utils/compare'
 import { radarScoreToPercent, radarScoreLabel } from '../utils/new-moon-scoring'
 import { logResult } from '../utils/logger'
@@ -22,6 +22,8 @@ import { Card, Button, SectionLabel } from '../components/ui'
 import { NewMoonIcon } from '../components/MoonIcons'
 import { DimensionRow, ReportPageHeader, RadarDataCard, MethodologyNote, CompareCard } from '../components/report'
 import InstrumentNudge from '../components/InstrumentNudge'
+import CompareNudge from '../components/CompareNudge'
+import { NextStepGrid } from '../components/NextStep'
 import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 
@@ -32,7 +34,6 @@ export default function NewMoonResultsPage() {
   const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
-  const [copied, setCopied] = useState(false)
   const [sentBack, setSentBack] = useState(false)
   // Set once the result row exists; the accuracy question needs its id.
   const [resultId, setResultId] = useState(null)
@@ -64,15 +65,6 @@ export default function NewMoonResultsPage() {
       logResult(scores, i18n.language, 'newMoon', user?.id ?? null).then(setResultId)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleShare() {
-    // 'newMoon' matters: these scores are on 1-7 and must be measured
-    // against the 1-7 prior (see priorFor in role-scoring.js).
-    shareResult(scores, t, () => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), CLIPBOARD_FEEDBACK_MS)
-    }, 'newMoon')
-  }
 
   // The reader arrived from someone's shared result: put the two side by
   // side, and offer to send the pair back so the sharer sees it too.
@@ -156,30 +148,17 @@ export default function NewMoonResultsPage() {
           </RadarDataCard>
         </section>
 
-        {/* ── The one action that brings a second person ── */}
-        <Card className="shadow-sm p-5 flex flex-col gap-3">
-          <SectionLabel color="blue">{t('newMoonResults.compare')}</SectionLabel>
-          <p className="text-sm leading-relaxed" style={{ color: colors.textMuted }}>
-            {t('newMoonResults.compareHint')}
-          </p>
-          <Button variant="primary" onClick={handleShare} className="shadow-sm">
-            {copied ? t('newMoonResults.copied') : t('newMoonResults.compare')}
-          </Button>
-        </Card>
+        {/* ── What next: one primary step, the rest quiet (components/NextStep) ── */}
+        <CompareNudge scores={scores} instrument="newMoon" />
 
-        {/* ── Save-to-account bridge: only for a result just taken, which is
-             the one that exists in the database with no owner ── */}
-        {fromTest && <SaveResultCard instrument="newMoon" />}
+        <NextStepGrid>
+          {fromTest && !user && <SaveResultCard instrument="newMoon" secondary />}
+          <InstrumentNudge target="firstQuarter" secondary />
+          <TeamNudge secondary />
+        </NextStepGrid>
 
-        {/* ── Next instrument nudge ── */}
-        <InstrumentNudge target="firstQuarter" />
-
-        {/* ── Team doorway ── */}
-        <TeamNudge />
-
-        {/* ── Actions row ── */}
-        <div className="flex gap-3">
-          <Button variant="secondary" onClick={() => navigate('/')}>
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="-ml-3">
             {t('newMoonResults.retake')}
           </Button>
         </div>

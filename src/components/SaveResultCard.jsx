@@ -13,12 +13,12 @@
  */
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card, Button, SectionLabel } from './ui'
+import NextStep from './NextStep'
 import { UserIcon } from './MoonIcons'
 import { trackEvent } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
-export default function SaveResultCard({ instrument }) {
+export default function SaveResultCard({ instrument, secondary = false }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user, loading } = useAuth()
@@ -31,31 +31,14 @@ export default function SaveResultCard({ instrument }) {
   }
 
   return (
-    <Card accent="blue" className="p-5">
-      <div className="flex items-start gap-3">
-        <UserIcon
-          size={22}
-          className="text-[var(--mm-color-blue)] shrink-0 mt-0.5"
-        />
-        <div className="flex-1">
-          <SectionLabel color="blue" className="mb-1">
-            {t('saveResult.label')}
-          </SectionLabel>
-          <h3 className="font-bold text-gray-900 mb-1">
-            {t('saveResult.heading')}
-          </h3>
-          <p className="text-sm text-gray-500 leading-relaxed mb-4">
-            {t('saveResult.body')}
-          </p>
-          <Button
-            variant="primary"
-            onClick={handleSave}
-            className="shadow-sm"
-          >
-            {t('saveResult.cta')}
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <NextStep
+      icon={UserIcon}
+      label={t('saveResult.label')}
+      heading={t('saveResult.heading')}
+      body={t('saveResult.body')}
+      cta={t('saveResult.cta')}
+      onClick={handleSave}
+      secondary={secondary}
+    />
   )
 }

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { getJoinInfo, joinGroupByLink, rememberNextPath } from '../lib/api'
 import { Card, Button, SectionLabel } from '../components/ui'
+import { LastQuarterIcon } from '../components/MoonIcons'
 
 export default function JoinGroupPage() {
   const { token } = useParams()
@@ -48,8 +49,11 @@ export default function JoinGroupPage() {
             <h1 className="text-sm font-normal text-gray-600 leading-relaxed">{t('join.missing')}</h1>
           ) : (
             <>
-              <SectionLabel color="blue">{t('lastQuarter.title')}</SectionLabel>
-              <h1 className="text-xl font-bold text-gray-900">{t('join.title', { name })}</h1>
+              <div>
+                <LastQuarterIcon size={36} className="mx-auto mb-3 text-[var(--mm-color-blue)]" />
+                <SectionLabel color="blue">{t('lastQuarter.title')}</SectionLabel>
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900 leading-tight">{t('join.title', { name })}</h1>
               <p className="text-sm text-gray-500 leading-relaxed">
                 {t('join.body', { instrument: t('home.fullMoon.name') })}
               </p>

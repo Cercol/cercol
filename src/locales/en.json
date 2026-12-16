@@ -370,7 +370,8 @@
       "cta": "Start First Quarter Cèrcol"
     },
     "compare": "Compare with someone",
-    "compareHint": "Send your link to a friend or a colleague. They answer ten questions and see the two of you side by side. No account, and the link carries only your five scores."
+    "compareHint": "Send your link to a friend or a colleague. They answer ten questions and see the two of you side by side. No account, and the link carries only your five scores.",
+    "compareCta": "Share my link"
   },
   "fq": {
     "subtitle": "First Quarter Cèrcol",

@@ -370,7 +370,8 @@
       "cta": "Commencer Cèrcol de Premier Quartier"
     },
     "compare": "Se comparer à quelqu'un",
-    "compareHint": "Envoyez votre lien à un ami ou à un collègue. Cette personne répond à dix questions et voit vos deux profils côte à côte. Sans compte, et le lien ne contient que vos cinq scores."
+    "compareHint": "Envoyez votre lien à un ami ou à un collègue. Cette personne répond à dix questions et voit vos deux profils côte à côte. Sans compte, et le lien ne contient que vos cinq scores.",
+    "compareCta": "Partager mon lien"
   },
   "fq": {
     "subtitle": "Cèrcol de Premier Quartier",

@@ -370,7 +370,8 @@
       "cta": "Cèrcol des Ersten Viertels starten"
     },
     "compare": "Vergleich dich mit jemandem",
-    "compareHint": "Schick deinen Link an jemanden aus dem Freundeskreis oder dem Team. Die Person beantwortet zehn Fragen und sieht eure beiden Profile nebeneinander. Ohne Konto, und der Link enthält nur deine fünf Werte."
+    "compareHint": "Schick deinen Link an jemanden aus dem Freundeskreis oder dem Team. Die Person beantwortet zehn Fragen und sieht eure beiden Profile nebeneinander. Ohne Konto, und der Link enthält nur deine fünf Werte.",
+    "compareCta": "Meinen Link teilen"
   },
   "fq": {
     "subtitle": "Cèrcol des Ersten Viertels",

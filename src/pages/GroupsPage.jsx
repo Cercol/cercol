@@ -16,7 +16,8 @@ import {
   declineGroupInvitation,
   rememberNextPath,
 } from '../lib/api'
-import { Card, Button, SectionLabel } from '../components/ui'
+import { Card, Button, SectionLabel, DisplayHeading } from '../components/ui'
+import { LastQuarterIcon } from '../components/MoonIcons'
 
 function formatDate(iso, language) {
   return new Date(iso).toLocaleDateString(language === 'ca' ? 'ca' : 'en-GB', {
@@ -227,20 +228,34 @@ export default function GroupsPage() {
   // and signing in then landed on the home page, not here.
   if (!loading && !user) {
     return (
-      <main className="py-16">
-        <div className="max-w-xl mx-auto flex flex-col gap-6">
-          <div>
-            <SectionLabel color="blue" className="mb-2">{t('home.lastQuarter.name')}</SectionLabel>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{t('nudge.team.heading')}</h1>
-            <p className="text-sm text-gray-600 leading-relaxed">{t('nudge.team.body')}</p>
+      <main className="py-12 sm:py-20">
+        <div className="max-w-3xl mx-auto flex flex-col gap-10">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-1.5 mb-2">
+              <LastQuarterIcon size={18} className="text-[var(--mm-color-blue)]" />
+              <SectionLabel color="blue">{t('home.lastQuarter.name')}</SectionLabel>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 leading-tight">{t('nudge.team.heading')}</h1>
+            <p className="text-base text-gray-600 leading-relaxed">{t('nudge.team.body')}</p>
           </div>
-          <Card className="p-5 shadow-sm">
-            <ol className="flex flex-col gap-3 list-decimal list-inside text-sm text-gray-700 leading-relaxed">
-              <li>{t('groupsIntro.step1')}</li>
-              <li>{t('groupsIntro.step2')}</li>
-              <li>{t('groupsIntro.step3', { instrument: t('home.fullMoon.name'), meta: t('home.fullMoon.meta') })}</li>
-            </ol>
-          </Card>
+          <ol className="grid gap-4 sm:grid-cols-3">
+            {[
+              t('groupsIntro.step1'),
+              t('groupsIntro.step2'),
+              t('groupsIntro.step3', { instrument: t('home.fullMoon.name'), meta: t('home.fullMoon.meta') }),
+            ].map((step, i) => (
+              <li key={i}>
+                <Card className="p-5 h-full shadow-sm">
+                  <DisplayHeading as="p" className="text-3xl font-bold text-[var(--mm-color-blue)] mb-2">{i + 1}</DisplayHeading>
+                  <p className="text-sm text-gray-700 leading-relaxed">{step}</p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+          {/* What the report holds, in the report's own section names. */}
+          <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">
+            {[t('lastQuarter.compositionHeading'), t('lastQuarter.balanceHeading'), t('lastQuarter.narrativeHeading')].join('  ·  ')}
+          </p>
           <div>
             <Link
               to="/auth"

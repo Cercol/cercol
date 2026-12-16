@@ -370,7 +370,8 @@
       "cta": "Comenzar Cèrcol de Cuarto Creciente"
     },
     "compare": "Compárate con alguien",
-    "compareHint": "Envía tu enlace a un amigo o a un compañero. Responderá a diez preguntas y verá los dos perfiles uno al lado del otro. Sin cuenta, y el enlace solo lleva tus cinco puntuaciones."
+    "compareHint": "Envía tu enlace a un amigo o a un compañero. Responderá a diez preguntas y verá los dos perfiles uno al lado del otro. Sin cuenta, y el enlace solo lleva tus cinco puntuaciones.",
+    "compareCta": "Compartir mi enlace"
   },
   "fq": {
     "subtitle": "Cèrcol de Cuarto Creciente",

@@ -14,19 +14,20 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FQ_DOMAIN_META } from '../data/first-quarter'
 import { DOMAIN_KEYS } from '../data/domains'
-import { decodeScores, CLIPBOARD_FEEDBACK_MS } from '../utils/share-url'
-import { shareResult } from '../utils/role-share'
+import { decodeScores } from '../utils/share-url'
 import { fqScoreToPercent, fqScoreLabel } from '../utils/first-quarter-scoring'
 import { logResult } from '../utils/logger'
 import AccuracyRating from '../components/AccuracyRating'
 import { computeRole } from '../utils/role-scoring'
-import { FullMoonIcon, ShareIcon, FirstQuarterIcon } from '../components/MoonIcons'
+import { FullMoonIcon, FirstQuarterIcon } from '../components/MoonIcons'
 import { useAuth } from '../context/AuthContext'
 import { colors } from '../design/tokens'
 import RoleProbabilityBars from '../components/RoleProbabilityBars'
 import { Card, Button, Badge, SectionLabel } from '../components/ui'
 import { DimensionRow, FacetAccordion, ReportPageHeader, RoleCard, RadarDataCard, MethodologyNote } from '../components/report'
 import InstrumentNudge from '../components/InstrumentNudge'
+import CompareNudge from '../components/CompareNudge'
+import { NextStepGrid } from '../components/NextStep'
 import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 import { answeredIn } from '../data/instrument-variants'
@@ -38,7 +39,6 @@ export default function FirstQuarterResultsPage() {
   const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
-  const [copied, setCopied] = useState(false)
   // Set once the result row exists; the accuracy question needs its id.
   const [resultId, setResultId] = useState(null)
   const loggedRef = useRef(false)
@@ -70,13 +70,6 @@ export default function FirstQuarterResultsPage() {
       logResult(domains, answeredIn(i18n.language, stateScores?.variant), 'firstQuarter', user?.id ?? null, facets).then(setResultId)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleShare() {
-    shareResult(domains, t, () => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), CLIPBOARD_FEEDBACK_MS)
-    })
-  }
 
   const domainKeys = DOMAIN_KEYS
   const roleResult = computeRole(domains, 'firstQuarter')
@@ -165,22 +158,17 @@ export default function FirstQuarterResultsPage() {
           </section>
         )}
 
-        {/* ── Save-to-account bridge: only for a result just taken, which is
-             the one that exists in the database with no owner ── */}
-        {fromTest && <SaveResultCard instrument="firstQuarter" />}
+        {/* ── What next: one primary step, the rest quiet (components/NextStep) ── */}
+        <CompareNudge scores={domains} instrument="firstQuarter" />
 
-        {/* ── Section 4: Full Moon nudge ── */}
-        <InstrumentNudge target="fullMoon" />
+        <NextStepGrid>
+          {fromTest && !user && <SaveResultCard instrument="firstQuarter" secondary />}
+          <InstrumentNudge target="fullMoon" secondary />
+          <TeamNudge secondary />
+        </NextStepGrid>
 
-        {/* ── Team doorway ── */}
-        <TeamNudge />
-
-        {/* ── Actions row ── */}
-        <div className="flex gap-3">
-          <Button variant="primary" onClick={handleShare} className="flex-1 shadow-sm gap-1.5">
-            {!copied && <ShareIcon size={15} />}{copied ? t('fqResults.copied') : t('fqResults.share')}
-          </Button>
-          <Button variant="secondary" onClick={() => navigate('/')}>
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="-ml-3">
             {t('fqResults.retake')}
           </Button>
         </div>

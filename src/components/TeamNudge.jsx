@@ -5,11 +5,11 @@
  */
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card, Button, SectionLabel } from './ui'
+import NextStep from './NextStep'
 import { LastQuarterIcon } from './MoonIcons'
 import { trackEvent } from '../lib/api'
 
-export default function TeamNudge() {
+export default function TeamNudge({ secondary = false }) {
   const { t }    = useTranslation()
   const navigate = useNavigate()
 
@@ -19,31 +19,14 @@ export default function TeamNudge() {
   }
 
   return (
-    <Card accent="blue" className="p-5">
-      <div className="flex items-start gap-3">
-        <LastQuarterIcon
-          size={22}
-          className="text-[var(--mm-color-blue)] shrink-0 mt-0.5"
-        />
-        <div className="flex-1">
-          <SectionLabel color="blue" className="mb-1">
-            {t('nudge.team.label')}
-          </SectionLabel>
-          <h3 className="font-bold text-gray-900 mb-1">
-            {t('nudge.team.heading')}
-          </h3>
-          <p className="text-sm text-gray-500 leading-relaxed mb-4">
-            {t('nudge.team.body')}
-          </p>
-          <Button
-            variant="primary"
-            onClick={handleClick}
-            className="shadow-sm"
-          >
-            {t('nudge.team.cta')}
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <NextStep
+      icon={LastQuarterIcon}
+      label={t('nudge.team.label')}
+      heading={t('nudge.team.heading')}
+      body={t('nudge.team.body')}
+      cta={t('nudge.team.cta')}
+      onClick={handleClick}
+      secondary={secondary}
+    />
   )
 }

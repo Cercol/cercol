@@ -180,7 +180,8 @@ async function main() {
     check('events: cta_click and test_start recorded', true)
 
     // 2. The result becomes a comparison link.
-    await clickText(ana, 'main button', en.newMoonResults.compare)
+    await clickText(ana, 'main button', en.newMoonResults.compareCta)
+    check('result page: one filled button for what comes next', (await ana.evaluate(() => [...document.querySelectorAll('main button')].filter((b) => getComputedStyle(b).backgroundColor === 'rgb(0, 71, 186)').length)) === 1)
     const shareUrl = await waitFor(() => ana.evaluate(() => window.__copied), 'the share link')
     check('result page: "Compare with someone" copies a link that names the instrument', /\/share\/R\d\d\?r=[^&]+&i=nm$/.test(shareUrl), shareUrl)
     await waitFor(() => events('share_click', `AND slug = 'result'`) >= 1, 'share_click')

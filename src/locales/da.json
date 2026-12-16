@@ -370,7 +370,8 @@
       "cta": "Start Første Kvarter Cèrcol"
     },
     "compare": "Sammenlign dig med en anden",
-    "compareHint": "Send dit link til en ven eller en kollega. Vedkommende svarer på ti spørgsmål og ser jeres to profiler side om side. Uden konto, og linket indeholder kun dine fem scorer."
+    "compareHint": "Send dit link til en ven eller en kollega. Vedkommende svarer på ti spørgsmål og ser jeres to profiler side om side. Uden konto, og linket indeholder kun dine fem scorer.",
+    "compareCta": "Del mit link"
   },
   "fq": {
     "subtitle": "Første Kvarter Cèrcol",

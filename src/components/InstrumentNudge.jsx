@@ -3,11 +3,12 @@
  * pointing the user to the next logical one in the sequence.
  *
  * Props:
- *   target  — 'firstQuarter' | 'fullMoon'
+ *   target    — 'firstQuarter' | 'fullMoon'
+ *   secondary — quiet tile, for a page whose primary step is another one
  */
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card, Button, SectionLabel } from './ui'
+import NextStep from './NextStep'
 import { FirstQuarterIcon, FullMoonIcon } from './MoonIcons'
 import { trackEvent } from '../lib/api'
 
@@ -25,7 +26,7 @@ const CONFIG = {
   },
 }
 
-export default function InstrumentNudge({ target }) {
+export default function InstrumentNudge({ target, secondary = false }) {
   const { t }    = useTranslation()
   const navigate = useNavigate()
   const { Icon, route, event } = CONFIG[target]
@@ -36,31 +37,14 @@ export default function InstrumentNudge({ target }) {
   }
 
   return (
-    <Card accent="blue" className="p-5">
-      <div className="flex items-start gap-3">
-        <Icon
-          size={22}
-          className="text-[var(--mm-color-blue)] shrink-0 mt-0.5"
-        />
-        <div className="flex-1">
-          <SectionLabel color="blue" className="mb-1">
-            {t('nudge.nextUp')}
-          </SectionLabel>
-          <h3 className="font-bold text-gray-900 mb-1">
-            {t(`nudge.${target}.heading`)}
-          </h3>
-          <p className="text-sm text-gray-500 leading-relaxed mb-4">
-            {t(`nudge.${target}.body`)}
-          </p>
-          <Button
-            variant="primary"
-            onClick={handleClick}
-            className="shadow-sm"
-          >
-            {t(`nudge.${target}.cta`)}
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <NextStep
+      icon={Icon}
+      label={t('nudge.nextUp')}
+      heading={t(`nudge.${target}.heading`)}
+      body={t(`nudge.${target}.body`)}
+      cta={t(`nudge.${target}.cta`)}
+      onClick={handleClick}
+      secondary={secondary}
+    />
   )
 }
