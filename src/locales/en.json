@@ -1501,6 +1501,12 @@
       "heading": "This is how you see yourself",
       "body": "Full Moon adds Witnesses: people you choose describe you with the same instrument, and your report shows where their view differs from yours. Free, with an account.",
       "cta": "See how others see you"
+    },
+    "team": {
+      "label": "Your team",
+      "heading": "See your whole team at once",
+      "body": "Create a team and share one join link. The team report maps everyone's roles: the balance, the narrative, and the shared blind spots. Free, with an account.",
+      "cta": "Create your team"
     }
   },
   "saveResult": {

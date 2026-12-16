@@ -22,6 +22,7 @@ import { Card, Button, SectionLabel } from '../components/ui'
 import { NewMoonIcon } from '../components/MoonIcons'
 import { DimensionRow, ReportPageHeader, RadarDataCard, MethodologyNote, CompareCard } from '../components/report'
 import InstrumentNudge from '../components/InstrumentNudge'
+import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 
 
@@ -172,6 +173,9 @@ export default function NewMoonResultsPage() {
 
         {/* ── Next instrument nudge ── */}
         <InstrumentNudge target="firstQuarter" />
+
+        {/* ── Team doorway ── */}
+        <TeamNudge />
 
         {/* ── Actions row ── */}
         <div className="flex gap-3">

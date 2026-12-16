@@ -1501,6 +1501,12 @@
       "heading": "Sådan ser du dig selv",
       "body": "Fuldmåne tilføjer Vidner: personer, du vælger, beskriver dig med det samme instrument, og din rapport viser, hvor deres billede afviger fra dit. Gratis, med en konto.",
       "cta": "Se, hvordan andre ser dig"
+    },
+    "team": {
+      "label": "Dit team",
+      "heading": "Se hele dit team på én gang",
+      "body": "Opret et team og del ét enkelt invitationslink. Teamrapporten viser alles roller: balancen, fortællingen og de fælles blinde vinkler. Gratis, med en konto.",
+      "cta": "Se dit team samlet"
     }
   },
   "saveResult": {

@@ -1501,6 +1501,12 @@
       "heading": "Voilà comment vous vous voyez",
       "body": "La Pleine Lune ajoute des Témoins : des personnes que vous choisissez vous décrivent avec le même instrument, et votre rapport montre où leur regard diffère du vôtre. Gratuit, avec un compte.",
       "cta": "Découvrez comment les autres vous voient"
+    },
+    "team": {
+      "label": "Votre équipe",
+      "heading": "Voyez toute votre équipe d'un coup d'œil",
+      "body": "Créez une équipe et partagez un seul lien d'invitation. Le rapport d'équipe montre les rôles de chacun, ainsi que l'équilibre, le récit et les angles morts partagés. Gratuit, avec un compte.",
+      "cta": "Voir toute votre équipe"
     }
   },
   "saveResult": {
