@@ -1501,6 +1501,12 @@
       "heading": "Així és com et veus tu",
       "body": "La Lluna Plena hi afegeix Testimonis: persones que tries et descriuen amb el mateix instrument, i el teu informe mostra on la seua mirada difereix de la teua. Gratuït, amb un compte.",
       "cta": "Descobreix com et veuen els altres"
+    },
+    "team": {
+      "label": "El teu equip",
+      "heading": "Mira tot l'equip alhora",
+      "body": "Crea un equip i comparteix un sol enllaç d'invitació. L'informe d'equip mostra els rols de tothom: equilibri, narrativa i punts cecs compartits. Gratuït, amb un compte.",
+      "cta": "Crea el teu equip"
     }
   },
   "saveResult": {

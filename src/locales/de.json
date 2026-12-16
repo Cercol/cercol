@@ -1501,6 +1501,12 @@
       "heading": "So siehst du dich selbst",
       "body": "Der Vollmond ergänzt Zeuginnen und Zeugen: Menschen, die du auswählst, beschreiben dich mit demselben Instrument, und dein Bericht zeigt, wo ihr Blick von deinem abweicht. Kostenlos, mit einem Konto.",
       "cta": "Sieh, wie andere dich sehen"
+    },
+    "team": {
+      "label": "Dein Team",
+      "heading": "Dein ganzes Team auf einen Blick",
+      "body": "Erstelle ein Team und teile einen einzigen Beitrittslink. Der Teambericht zeigt die Rollen aller Mitglieder: die Balance, das Narrativ und die gemeinsamen blinden Flecken. Kostenlos, mit einem Konto.",
+      "cta": "Dein Team als Ganzes sehen"
     }
   },
   "saveResult": {

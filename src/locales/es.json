@@ -1501,6 +1501,12 @@
       "heading": "Así es como te ves tú",
       "body": "La Luna Llena añade Testigos: personas que eliges te describen con el mismo instrumento, y tu informe muestra dónde su mirada difiere de la tuya. Gratis, con una cuenta.",
       "cta": "Descubre cómo te ven los demás"
+    },
+    "team": {
+      "label": "Tu equipo",
+      "heading": "Todo tu equipo de un vistazo",
+      "body": "Crea un equipo y comparte un solo enlace de invitación. El informe de equipo muestra los roles de todos: equilibrio, narrativa y puntos ciegos compartidos. Gratis, con una cuenta.",
+      "cta": "Crear mi equipo"
     }
   },
   "saveResult": {

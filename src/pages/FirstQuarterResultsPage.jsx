@@ -27,6 +27,7 @@ import RoleProbabilityBars from '../components/RoleProbabilityBars'
 import { Card, Button, Badge, SectionLabel } from '../components/ui'
 import { DimensionRow, FacetAccordion, ReportPageHeader, RoleCard, RadarDataCard, MethodologyNote } from '../components/report'
 import InstrumentNudge from '../components/InstrumentNudge'
+import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 import { answeredIn } from '../data/instrument-variants'
 
@@ -170,6 +171,9 @@ export default function FirstQuarterResultsPage() {
 
         {/* ── Section 4: Full Moon nudge ── */}
         <InstrumentNudge target="fullMoon" />
+
+        {/* ── Team doorway ── */}
+        <TeamNudge />
 
         {/* ── Actions row ── */}
         <div className="flex gap-3">
