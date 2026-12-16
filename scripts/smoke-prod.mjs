@@ -27,6 +27,7 @@ const pages = [
   ['/blog/history-of-the-big-five-from-allport-to-goldberg/', ['Question 1 of 10', 'Disagree strongly']],
   ['/ca/blog/history-of-the-big-five-from-allport-to-goldberg/', ['Pregunta 1 de 10']],
   ['/groups/join/does-not-exist', ['This link no longer works']],
+  ['/groups', ['Sign in to create your team']],
 ]
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] })

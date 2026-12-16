@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Cèrcol de Quart Minvant",
       "meta": "Informe d'equip",
-      "description": "El perfil de rols del teu equip, equilibri, narrativa i punts cecs compartits."
+      "description": "Crea un equip i comparteix un sol enllaç d'invitació. El perfil de rols del teu equip: equilibri, narrativa i punts cecs compartits."
     },
     "footnote": "Codi obert · ",
     "viewOnGitHub": "Codi a GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Inicia sessió per a unir-te",
     "signInNote": "Un compte gratuït, perquè l'equip sàpia qui és qui.",
     "missing": "Este enllaç ja no funciona. Demana'n un de nou a qui te l'ha enviat."
+  },
+  "groupsIntro": {
+    "step1": "Crea un equip i copia'n l'enllaç d'invitació.",
+    "step2": "Enganxa l'enllaç allà on parla l'equip. Cada persona inicia sessió i s'unix amb un clic.",
+    "step3": "Tothom fa el {{instrument}} ({{meta}}). L'informe es va omplint a mesura que cadascú acaba.",
+    "note": "Els membres d'un equip veuen els noms i els resultats dels altres.",
+    "cta": "Inicia sessió per a crear el teu equip"
   },
   "accuracy": {
     "heading": "Fins a quin punt et descriu això?",

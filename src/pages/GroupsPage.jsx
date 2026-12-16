@@ -5,7 +5,7 @@
  * Phase 12.2 — group detail (/groups/:id) is Phase 12.3.
  */
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -14,6 +14,7 @@ import {
   createGroup,
   acceptGroupInvitation,
   declineGroupInvitation,
+  rememberNextPath,
 } from '../lib/api'
 import { Card, Button, SectionLabel } from '../components/ui'
 
@@ -174,10 +175,7 @@ export default function GroupsPage() {
 
   useEffect(() => {
     if (loading) return
-    if (!user) {
-      navigate('/auth', { replace: true })
-      return
-    }
+    if (!user) return
     Promise.all([getMyGroups(), getPendingInvitations()])
       .then(([g, p]) => {
         setGroups(g)
@@ -221,6 +219,41 @@ export default function GroupsPage() {
         setPending(p)
       })
       .catch(() => {})
+  }
+
+  // Signed out: say what a team gets and how it works before asking for an
+  // account. Until 2026-12-16 this redirected to the bare sign-in page, so
+  // every "your team" card on the site ended at a form with no reason on it,
+  // and signing in then landed on the home page, not here.
+  if (!loading && !user) {
+    return (
+      <main className="py-16">
+        <div className="max-w-xl mx-auto flex flex-col gap-6">
+          <div>
+            <SectionLabel color="blue" className="mb-2">{t('home.lastQuarter.name')}</SectionLabel>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{t('nudge.team.heading')}</h1>
+            <p className="text-sm text-gray-600 leading-relaxed">{t('nudge.team.body')}</p>
+          </div>
+          <Card className="p-5 shadow-sm">
+            <ol className="flex flex-col gap-3 list-decimal list-inside text-sm text-gray-700 leading-relaxed">
+              <li>{t('groupsIntro.step1')}</li>
+              <li>{t('groupsIntro.step2')}</li>
+              <li>{t('groupsIntro.step3', { instrument: t('home.fullMoon.name'), meta: t('home.fullMoon.meta') })}</li>
+            </ol>
+          </Card>
+          <div>
+            <Link
+              to="/auth"
+              onClick={() => rememberNextPath('/groups')}
+              className="font-semibold inline-flex items-center justify-center transition-colors rounded text-sm px-5 py-2.5 bg-[var(--mm-color-blue)] text-white hover:opacity-90"
+            >
+              {t('groupsIntro.cta')}
+            </Link>
+            <p className="mt-3 text-xs text-gray-400">{t('groupsIntro.note')}</p>
+          </div>
+        </div>
+      </main>
+    )
   }
 
   const isLoading = groups === null && !loadError

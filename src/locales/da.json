@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Sidste Kvarter Cèrcol",
       "meta": "Teamrapport",
-      "description": "Dit teams rolleprofil: balance, fortælling og fælles blinde vinkler."
+      "description": "Opret et team og del ét enkelt invitationslink. Dit teams rolleprofil: balance, fortælling og fælles blinde vinkler."
     },
     "footnote": "Open source · ",
     "viewOnGitHub": "Se koden på GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Log ind for at være med",
     "signInNote": "En gratis konto, så teamet kan se, hvem der er hvem.",
     "missing": "Dette link virker ikke længere. Bed den, der sendte det, om et nyt."
+  },
+  "groupsIntro": {
+    "step1": "Opret et team og kopiér dets invitationslink.",
+    "step2": "Indsæt linket dér, hvor dit team taler sammen. Hver person logger ind og kommer med i teamet med ét klik.",
+    "step3": "Alle gennemfører {{instrument}} ({{meta}}). Rapporten bliver udfyldt, efterhånden som folk bliver færdige.",
+    "note": "Medlemmerne af et team kan se hinandens navne og resultater.",
+    "cta": "Log ind for at oprette dit team"
   },
   "accuracy": {
     "heading": "Hvor godt beskriver det dig?",

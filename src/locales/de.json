@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Cèrcol des Letzten Viertels",
       "meta": "Teambericht",
-      "description": "Das Rollenprofil deines Teams: Balance, Narrativ und gemeinsame blinde Flecken."
+      "description": "Erstelle ein Team und teile einen einzigen Beitrittslink. Das Rollenprofil deines Teams: Balance, Narrativ und gemeinsame blinde Flecken."
     },
     "footnote": "Open Source · ",
     "viewOnGitHub": "Quellcode auf GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Anmelden und beitreten",
     "signInNote": "Ein kostenloses Konto, damit das Team weiß, wer wer ist.",
     "missing": "Dieser Link funktioniert nicht mehr. Bitte die Person, die ihn geschickt hat, um einen neuen."
+  },
+  "groupsIntro": {
+    "step1": "Erstelle ein Team und kopiere den Beitrittslink.",
+    "step2": "Füge den Link dort ein, wo dein Team sich austauscht. Jede Person meldet sich an und tritt mit einem Klick bei.",
+    "step3": "Alle schließen {{instrument}} ab ({{meta}}). Der Bericht füllt sich nach und nach, je mehr Mitglieder fertig sind.",
+    "note": "Die Mitglieder eines Teams sehen die Namen und Ergebnisse der anderen.",
+    "cta": "Anmelden und Team erstellen"
   },
   "accuracy": {
     "heading": "Wie gut beschreibt dich das?",

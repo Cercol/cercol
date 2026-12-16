@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Cèrcol de Dernier Quartier",
       "meta": "Rapport d'équipe",
-      "description": "Le profil de rôles de votre équipe, équilibre, récit et angles morts partagés."
+      "description": "Créez une équipe et partagez un seul lien d'invitation. Le profil de rôles de votre équipe : équilibre, récit et angles morts partagés."
     },
     "footnote": "Code source ouvert · ",
     "viewOnGitHub": "Voir sur GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Se connecter pour rejoindre l'équipe",
     "signInNote": "Un compte gratuit, pour que l'équipe sache qui est qui.",
     "missing": "Ce lien ne fonctionne plus. Demandez-en un nouveau à la personne qui vous l'a envoyé."
+  },
+  "groupsIntro": {
+    "step1": "Créez une équipe et copiez son lien d'invitation.",
+    "step2": "Collez le lien là où votre équipe échange. Chaque personne se connecte et rejoint l'équipe en un clic.",
+    "step3": "Tout le monde passe le {{instrument}} ({{meta}}). Le rapport se complète à mesure que chacun termine.",
+    "note": "Les membres d'une équipe voient les noms et les résultats des autres.",
+    "cta": "Se connecter pour créer votre équipe"
   },
   "accuracy": {
     "heading": "Dans quelle mesure cela vous décrit-il ?",

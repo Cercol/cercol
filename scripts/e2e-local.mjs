@@ -214,6 +214,21 @@ async function main() {
     const anaText = (await text(ana)).toLowerCase()
     check('compare page: the first person sees both profiles', anaText.includes(en.compare.sender.toLowerCase()) && anaText.includes(en.compare.receiver.toLowerCase()))
 
+    // The finisher is pointed at the team product, and a signed-out visitor
+    // who follows it is told what a team gets before being asked to sign in.
+    await nav(ana, '/new-moon/results?r=' + shareUrl.split('r=')[1].split('&')[0])
+    await sees(ana, en.nudge.team.cta)
+    check('result page: points a finisher at the team product', true)
+    const fay = await person(browser)
+    await nav(fay, '/groups')
+    await sees(fay, en.groupsIntro.cta)
+    check('groups page: signed out, it explains how a team works', (await text(fay)).includes(en.groupsIntro.step1))
+    await clickText(fay, 'main a', en.groupsIntro.cta)
+    await signIn(fay, 'fay@e2e.test')
+    await waitFor(async () => (await path(fay)) === '/groups', 'the return to /groups')
+    await sees(fay, en.groups.newGroup)
+    check('groups page: sign-in returns to it', true)
+
     // 4. A team: owner creates it, copies the join link; two people join by it.
     await signIn(ana, 'owner@e2e.test')
     await nav(ana, '/groups')

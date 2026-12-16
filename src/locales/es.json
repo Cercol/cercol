@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Cèrcol de Cuarto Menguante",
       "meta": "Informe de equipo",
-      "description": "El perfil de roles de tu equipo, equilibrio, narrativa y puntos ciegos compartidos."
+      "description": "Crea un equipo y comparte un solo enlace de invitación. El perfil de roles de tu equipo: equilibrio, narrativa y puntos ciegos compartidos."
     },
     "footnote": "Código abierto · ",
     "viewOnGitHub": "Ver en GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Inicia sesión para unirte",
     "signInNote": "Una cuenta gratuita, para que el equipo sepa quién es quién.",
     "missing": "Este enlace ya no funciona. Pide uno nuevo a quien te lo envió."
+  },
+  "groupsIntro": {
+    "step1": "Crea un equipo y copia su enlace de invitación.",
+    "step2": "Pega el enlace donde hable tu equipo. Cada persona inicia sesión y se une con un clic.",
+    "step3": "Todos hacen {{instrument}} ({{meta}}). El informe se va completando a medida que terminan.",
+    "note": "Los miembros de un equipo ven los nombres y los resultados de los demás.",
+    "cta": "Inicia sesión para crear tu equipo"
   },
   "accuracy": {
     "heading": "¿Hasta qué punto te describe esto?",

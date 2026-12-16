@@ -244,7 +244,9 @@ function AppContent() {
           {/* Account — require authentication */}
           <Route path="/my-results" element={<RequireAuth><MyResultsPage /></RequireAuth>} />
           <Route path="/profile"    element={<RequireAuth><ProfilePage /></RequireAuth>} />
-          <Route path="/groups"     element={<RequireAuth><GroupsPage /></RequireAuth>} />
+          {/* Not behind RequireAuth: signed out, the page says what a team gets
+              before it asks for an account. */}
+          <Route path="/groups"     element={<GroupsPage />} />
           <Route path="/groups/:id" element={<RequireAuth><LastQuarterPage /></RequireAuth>} />
           {/* Not behind RequireAuth: the page itself says which team and asks for sign-in */}
           <Route path="/groups/join/:token" element={<Suspense fallback={null}><JoinGroupPage /></Suspense>} />

@@ -324,7 +324,7 @@
     "lastQuarter": {
       "name": "Last Quarter Cèrcol",
       "meta": "Team report",
-      "description": "Your team's role profile: balance, narrative, and shared blind spots."
+      "description": "Create a team and share one join link. Your team's role profile: balance, narrative, and shared blind spots."
     },
     "footnote": "Open source · ",
     "viewOnGitHub": "View on GitHub",
@@ -1618,6 +1618,13 @@
     "signIn": "Sign in to join",
     "signInNote": "A free account, so the team can tell who is who.",
     "missing": "This link no longer works. Ask whoever sent it for a new one."
+  },
+  "groupsIntro": {
+    "step1": "Create a team and copy its join link.",
+    "step2": "Paste the link wherever your team talks. Each person signs in and joins with one click.",
+    "step3": "Everyone takes {{instrument}} ({{meta}}). The report fills in as people finish.",
+    "note": "Members of a team see each other's names and results.",
+    "cta": "Sign in to create your team"
   },
   "accuracy": {
     "heading": "How well does this describe you?",
