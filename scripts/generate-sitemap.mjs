@@ -50,19 +50,19 @@ function langUrl(path, lang) {
   return lang === 'en' ? `${BASE}${p}` : `${BASE}/${lang}${p}`
 }
 
-function hreflangAlts(path) {
+function hreflangAlts(path, langs = LANGS) {
   const p = withTrailingSlash(path)
-  return LANGS.map(l =>
+  return langs.map(l =>
     `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(p, l)}"/>`
   ).join('\n') +
   `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE}${p}"/>`
 }
 
-function urlEntry(path, { priority, changefreq, lastmod, loc }) {
+function urlEntry(path, { priority, changefreq, lastmod, loc, langs }) {
   const p = withTrailingSlash(path)
   const locUrl = loc || `${BASE}${p}`
   const lm = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''
-  const altBlock = `\n${hreflangAlts(p)}`
+  const altBlock = `\n${hreflangAlts(p, langs)}`
   return `  <url>
     <loc>${locUrl}</loc>${lm}
     <changefreq>${changefreq}</changefreq>
@@ -87,6 +87,13 @@ async function fetchPosts() {
   return posts.map(p => ({
     slug: p.slug,
     lastmod: p.publishedAt ? String(p.publishedAt).slice(0, 10) : undefined,
+    // Only the languages a post actually has get a <loc> and an alternate.
+    // A language with no text serves the English fallback and canonicals to
+    // the English page (BlogArticlePage), so advertising it would invite
+    // Google to crawl a duplicate. Posts have been partial since 2026-12-13.
+    languages: Array.isArray(p.languages) && p.languages.length
+      ? LANGS.filter(l => p.languages.includes(l))
+      : LANGS,
   }))
 }
 
@@ -133,18 +140,20 @@ async function main() {
   // a hint about a page Google has already found; it is not a submission.
   //
   // One <loc> per language, like the top-level pages above.
+  let postEntries = 0
   if (posts.length > 0) {
-    parts.push('', '  <!-- Blog articles, one entry per language -->')
-    for (const { slug, lastmod } of posts) {
-      for (const lang of LANGS) {
-        parts.push(urlEntry(`/blog/${slug}`, { priority: '0.7', changefreq: 'monthly', lastmod, loc: langUrl(`/blog/${slug}`, lang) }))
+    parts.push('', '  <!-- Blog articles, one entry per existing language version -->')
+    for (const { slug, lastmod, languages } of posts) {
+      for (const lang of languages) {
+        parts.push(urlEntry(`/blog/${slug}`, { priority: '0.7', changefreq: 'monthly', lastmod, loc: langUrl(`/blog/${slug}`, lang), langs: languages }))
+        postEntries++
       }
     }
   }
 
   parts.push('', '</urlset>', '')
 
-  const total = (STATIC_PAGES.length + 1 + posts.length) * LANGS.length
+  const total = (STATIC_PAGES.length + 1) * LANGS.length + postEntries
   writeFileSync(OUT, parts.join('\n'), 'utf8')
   console.log(`[sitemap] written to ${OUT} — ${total} entries`)
 }

@@ -37,6 +37,19 @@ export function split(path) {
   return m ? { lang: m[1], rest: m[2] } : { lang: 'en', rest: path }
 }
 
+/**
+ * The canonical path a prerendered page declares, or null. A page whose
+ * canonical points at a DIFFERENT path is a language-fallback page (it
+ * serves the English text because the post has no translation for that
+ * language, so BlogArticlePage canonicals it to the English URL). Such a
+ * page is deliberately left out of the sitemap, and its absence from a
+ * language is not a coverage gap.
+ */
+export function canonicalPath(html) {
+  const m = /<link rel="canonical" href="https:\/\/cercol\.team([^"]*)"/.exec(html)
+  return m ? m[1] : null
+}
+
 /** Paths advertised in every language, and the ones missing somewhere. */
 export function languageCoverage(paths) {
   const seen = {}
@@ -61,7 +74,23 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
   const xml = readFileSync(smPath, 'utf8')
   const paths = locs(xml)
   const missingFiles = paths.filter((p) => !existsSync(join(DIST, p, 'index.html')))
-  const { total, incomplete } = languageCoverage(paths)
+  const { total, incomplete: rawIncomplete } = languageCoverage(paths)
+
+  // A language is a real gap only when its prerendered page claims to be its
+  // own canonical. A fallback page (canonical elsewhere) is unadvertised on
+  // purpose; a page that does not exist at all is caught by missingFiles.
+  const incomplete = rawIncomplete
+    .map(({ path, missing }) => ({
+      path,
+      missing: missing.filter((l) => {
+        const langPath = l === 'en' ? path : `/${l}${path}`
+        const file = join(DIST, langPath, 'index.html')
+        if (!existsSync(file)) return true
+        const canon = canonicalPath(readFileSync(file, 'utf8'))
+        return canon === null || canon === langPath
+      }),
+    }))
+    .filter((i) => i.missing.length)
 
   const problems = []
   if (missingFiles.length) {
