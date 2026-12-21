@@ -561,6 +561,31 @@ and canonicalises to the prefixed path. Full Moon, the results pages and
 groups stay unprefixed (sign-in or private) and are still reached with
 `?lang=`; `usePageMeta({ localized: false })` is what Full Moon uses.
 
+### Partial-language posts: the fallback URL is nobody's alternate (2026-12-17)
+
+Since 2026-12-13 a post can exist in fewer than six languages (the
+demand-driven writing rule: a language gets its version only when that
+language's own queries ask for it). The blog API's list endpoint carries
+`languages` per post. A URL whose language has no text serves the English
+body, and until this date it did so while declaring itself the `ca`/`da`/…
+alternate, self-canonical, listed in the sitemap: a soft duplicate of the
+English page on every missing language, found when `/ca/blog/what-is-the-big-five/`
+collected impressions for English scraps.
+
+The rule now, in three places that must stay in step:
+
+- `BlogArticlePage.jsx`: hreflang alternates only for the languages the
+  post has; a fallback URL canonicals to the English page.
+- `scripts/generate-sitemap.mjs`: a `<loc>` and an alternate per existing
+  language version only (from the list endpoint's `languages`).
+- `scripts/validate_sitemap.mjs`: a missing language is a coverage gap
+  only when its prerendered page claims to be its own canonical; a page
+  whose canonical points elsewhere is a fallback, unadvertised on purpose.
+
+The fallback URLs stay prerendered and keep answering 200, so old links
+survive; the nightly build picks the new language up automatically the
+day a translation lands in D1, with no step to remember.
+
 ### The guard had never run
 
 `test_internal_links_integrity.py` skips unless `dist/` is prerendered.

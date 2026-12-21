@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { locs, split, languageCoverage, LANGS } from '../validate_sitemap.mjs'
+import { locs, split, languageCoverage, canonicalPath, LANGS } from '../validate_sitemap.mjs'
 
 describe('validate_sitemap', () => {
   it('reads locs as site-relative paths', () => {
@@ -18,6 +18,16 @@ describe('validate_sitemap', () => {
     // The bug this exists for: English only, the rest left to hreflang.
     const { incomplete } = languageCoverage(['/blog/a/'])
     expect(incomplete).toEqual([{ path: '/blog/a/', missing: ['ca', 'es', 'fr', 'de', 'da'] }])
+  })
+  it('reads the canonical a prerendered page declares', () => {
+    // A fallback page (no translation for its language) canonicals to the
+    // English URL; the validator uses that to tell an intentional sitemap
+    // omission from a real coverage gap.
+    const fallback = '<head><link rel="canonical" href="https://cercol.team/blog/a/"></head>'
+    expect(canonicalPath(fallback)).toBe('/blog/a/')
+    const own = '<head><link rel="canonical" href="https://cercol.team/de/blog/a/"></head>'
+    expect(canonicalPath(own)).toBe('/de/blog/a/')
+    expect(canonicalPath('<head></head>')).toBe(null)
   })
   it('holds the instrument pages to the same coverage as every other page', () => {
     // They were exempt while they were English-only (2026-09-12 to

@@ -463,9 +463,20 @@ export default function BlogArticlePage() {
     document.title = `${title} · Cèrcol`
 
     const BASE = 'https://cercol.team'
+    // A translation exists only when the post carries body text for that
+    // language (partial-language posts exist since 2026-12-13). A URL whose
+    // language has no text serves the English fallback, so it canonicals to
+    // the English page and is declared as no language's alternate.
+    const allLangs = ['en', 'ca', 'es', 'fr', 'de', 'da']
+    const availableLangs = allLangs.filter(
+      (l) => l === 'en' || (post.content && typeof post.content === 'object' && post.content[l])
+    )
+    const hasOwnText = urlLang === 'en' || availableLangs.includes(urlLang)
     // Trailing slash required: GitHub Pages 301-redirects path -> path/, so a
     // canonical without slash would point at a redirected URL.
-    const canonicalUrl = urlLang === 'en' ? `${BASE}/blog/${slug}/` : `${BASE}/${urlLang}/blog/${slug}/`
+    const canonicalUrl = hasOwnText && urlLang !== 'en'
+      ? `${BASE}/${urlLang}/blog/${slug}/`
+      : `${BASE}/blog/${slug}/`
     const addedEls = []
 
     // Remove inherited canonical + hreflang from the shell so we can
@@ -575,9 +586,8 @@ export default function BlogArticlePage() {
       addedEls.push(faqScript)
     }
 
-    // Hreflang alternates
-    const langs = ['en', 'ca', 'es', 'fr', 'de', 'da']
-    langs.forEach(l => {
+    // Hreflang alternates, only for the languages this post actually has.
+    availableLangs.forEach(l => {
       const el = document.createElement('link')
       el.rel = 'alternate'
       el.hreflang = l
