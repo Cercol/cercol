@@ -137,7 +137,7 @@ export default function FullMoonResultsPage() {
     shareResult(domains, t, () => {
       setCopied(true)
       setTimeout(() => setCopied(false), CLIPBOARD_FEEDBACK_MS)
-    })
+    }, 'fullMoon')
   }
 
   const domainKeys = DOMAIN_KEYS
