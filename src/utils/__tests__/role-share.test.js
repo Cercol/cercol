@@ -12,6 +12,13 @@ describe('role-share', () => {
     expect(path.startsWith(`/share/${role}?r=`)).toBe(true)
   })
 
+  it('buildSharePath carries the instrument code so the landing scale-corrects', () => {
+    expect(buildSharePath(scores, 'newMoon')).toContain('&i=nm')
+    expect(buildSharePath(scores, 'firstQuarter')).toContain('&i=fq')
+    expect(buildSharePath(scores, 'fullMoon')).toContain('&i=fm')
+    expect(buildSharePath(scores)).not.toContain('&i=')
+  })
+
   it('exposes the 12 role ids and validates them', () => {
     expect(ROLE_IDS).toHaveLength(12)
     expect(ROLE_IDS[0]).toBe('R01')
