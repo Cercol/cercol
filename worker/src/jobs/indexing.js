@@ -315,11 +315,15 @@ export async function runIndexing(env) {
  * sitemap, linked), so the per-URL line asked the operator for something
  * only the content can answer. It is the content wave's work now: the page
  * reaches it through the language-gap lane (waveExtras in jobs/daily.js).
+ * "URL is unknown to Google" on a translated article is the same situation
+ * one step earlier (Google has not even spent a crawl on it): the 2026-12-26
+ * line for one audited mechanically clean like all the others, and the only
+ * lever is the content and its links, so it belongs to the same lane.
  * An English article, a non-blog page, or a verdict that names another
  * canonical is still a defect worth a line.
  */
 export const ownedByWave = (p) => !p.googleCanonical
-  && /currently not indexed/.test(p.state || '')
+  && /currently not indexed|unknown to google/.test(p.state || '')
   && /^https?:\/\/[^/]+\/(?:ca|es|fr|de|da)\/blog\/[^/]+\/?$/.test(p.url || '')
 
 /** The lines the brief should act on, most costly first. Empty when healthy. */
