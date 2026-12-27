@@ -505,6 +505,9 @@ describe('indexing', () => {
     expect(ownedByWave(declined)).toBe(true)
     expect(indexingActions({ problems: [declined], sitemap: null })).toEqual([])
     expect(ownedByWave({ ...declined, state: 'discovered - currently not indexed' })).toBe(true)
+    // "Unknown to Google" on a translation is the same situation one step
+    // earlier (2026-12-26 line: mechanically clean, content is the lever).
+    expect(ownedByWave({ ...declined, state: 'url is unknown to google' })).toBe(true)
     // English, a non-article page, or a rival canonical are still defects.
     expect(ownedByWave({ ...declined, url: 'https://cercol.team/blog/x/' })).toBe(false)
     expect(ownedByWave({ ...declined, url: 'https://cercol.team/fr/blog/' })).toBe(false)
