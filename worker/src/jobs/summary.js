@@ -33,10 +33,12 @@ export function extractSummary(comments) {
 const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
 
 export async function runRoutineSummary(env, { now = new Date() } = {}) {
-  if (!env.ROUTINE_SUMMARY_TO || !env.GITHUB_TOKEN || !env.RESEND_API_KEY) return { sent: false, reason: 'not configured' }
+  if (!env.ROUTINE_SUMMARY_TO || !env.GITHUB_TOKEN || !env.RESEND_API_KEY || !env.DB) return { sent: false, reason: 'not configured' }
   const day = now.toISOString().slice(0, 10)
   const key = `routine-summary:${day}`
-  if (await env.NORMS.get(key)) return { sent: false, reason: 'already sent today' }
+  // The once-a-day claim lives in D1, not KV: see worker/schema/010.
+  const taken = await env.DB.prepare(`SELECT 1 AS x FROM sent_once WHERE key = ?`).bind(key).first()
+  if (taken) return { sent: false, reason: 'already sent today' }
 
   const repo = env.OPS_REPO || 'Cercol/cercol-ops'
   const issue = env.GROWTH_LOG_ISSUE || '130'
@@ -46,6 +48,12 @@ export async function runRoutineSummary(env, { now = new Date() } = {}) {
   if (!res.ok) return { sent: false, reason: `github ${res.status}` }
   const text = extractSummary(await res.json())
   if (!text) return { sent: false, reason: 'no summary written today' }
+
+  // Take the claim before sending, so two calls at once cannot both send;
+  // give it back if the mail does not go, so the next call can try again.
+  const claim = await env.DB.prepare(`INSERT OR IGNORE INTO sent_once (key, created_at) VALUES (?, ?)`).bind(key, now.toISOString()).run()
+  if (!claim.meta?.changes) return { sent: false, reason: 'already sent today' }
+  const release = () => env.DB.prepare(`DELETE FROM sent_once WHERE key = ?`).bind(key).run()
 
   const mail = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -58,7 +66,6 @@ export async function runRoutineSummary(env, { now = new Date() } = {}) {
       html: `<p style="font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;margin:0">${esc(text)}</p>`,
     }),
   })
-  if (!mail.ok) return { sent: false, reason: `resend ${mail.status}` }
-  await env.NORMS.put(key, '1', { expirationTtl: 3 * 86400 })
+  if (!mail.ok) { await release(); return { sent: false, reason: `resend ${mail.status}` } }
   return { sent: true }
 }

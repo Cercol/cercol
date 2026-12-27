@@ -14,9 +14,18 @@ describe('routine summary', () => {
     expect(extractSummary([{ body: wrap('x'.repeat(2000)) }])).toHaveLength(700)
   })
 
-  const env = (sent = null) => {
-    const store = new Map(sent ? [[sent, '1']] : [])
-    return { ROUTINE_SUMMARY_TO: 'op@example.test', GITHUB_TOKEN: 't', RESEND_API_KEY: 'k', NORMS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => store.set(k, v) }, store }
+  // A stand-in for the one table the job touches, with D1's own semantics
+  // for INSERT OR IGNORE: the second insert of a key changes nothing.
+  const env = () => {
+    const keys = new Set()
+    const DB = { prepare: (sql) => ({ bind: (key) => ({
+      first: async () => (keys.has(key) ? { x: 1 } : null),
+      run: async () => {
+        if (sql.startsWith('INSERT')) { const fresh = !keys.has(key); keys.add(key); return { meta: { changes: fresh ? 1 : 0 } } }
+        keys.delete(key); return { meta: { changes: 1 } }
+      },
+    }) }) }
+    return { ROUTINE_SUMMARY_TO: 'op@example.test', GITHUB_TOKEN: 't', RESEND_API_KEY: 'k', DB, keys }
   }
   const now = new Date('2026-12-27T06:00:00Z')
 
@@ -43,7 +52,29 @@ describe('routine summary', () => {
     vi.stubGlobal('fetch', async () => new Response('[]', { status: 200 }))
     const e = env()
     expect(await runRoutineSummary(e, { now })).toEqual({ sent: false, reason: 'no summary written today' })
-    expect(e.store.size).toBe(0)
+    expect(e.keys.size).toBe(0)
+  })
+
+  it('sends once when two calls arrive together', async () => {
+    let mails = 0
+    vi.stubGlobal('fetch', async (url) => {
+      if (String(url).includes('api.github.com')) return new Response(JSON.stringify([{ body: wrap('Una.') }]), { status: 200 })
+      mails++
+      return new Response('{}', { status: 200 })
+    })
+    const e = env()
+    const out = await Promise.all([runRoutineSummary(e, { now }), runRoutineSummary(e, { now })])
+    expect(out.filter((o) => o.sent)).toHaveLength(1)
+    expect(mails).toBe(1)
+  })
+
+  it('gives the claim back when the mail does not go', async () => {
+    vi.stubGlobal('fetch', async (url) => String(url).includes('api.github.com')
+      ? new Response(JSON.stringify([{ body: wrap('Una.') }]), { status: 200 })
+      : new Response('no', { status: 500 }))
+    const e = env()
+    expect(await runRoutineSummary(e, { now })).toEqual({ sent: false, reason: 'resend 500' })
+    expect(e.keys.size).toBe(0)
   })
 
   it('does nothing without its address', async () => {
