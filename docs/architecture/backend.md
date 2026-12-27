@@ -46,6 +46,7 @@ worker/
       bing.js            # Bing Webmaster ingest
       pagespeed.js       # PageSpeed ingest
       crawlers.js        # crawler traffic from Cloudflare analytics (read by the digest)
+      summary.js         # the daily routine's own one-to-three-line summary, mailed to the operator (POST /hooks/routine-summary)
 ```
 
 ### index.js: the route table is the migration

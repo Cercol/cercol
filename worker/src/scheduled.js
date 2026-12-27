@@ -30,6 +30,7 @@ import { runLinksTick } from './jobs/links.js'
 import { runDigest } from './jobs/digest.js'
 import { runDaily } from './jobs/daily.js'
 import { syncFiledIssues } from './authority.js'
+import { runRoutineSummary } from './jobs/summary.js'
 import { runIndexing } from './jobs/indexing.js'
 import { runLanguages } from './jobs/languages.js'
 import { runDemand } from './jobs/demand.js'
@@ -94,6 +95,7 @@ export const NAMED = {
   'links-tick': (env) => linksTick(env),
   'weekly-digest': (env, opts) => runDigest(env, opts),
   'daily-brief': (env, opts) => runDaily(env, opts),
+  'routine-summary': (env) => runRoutineSummary(env),
   'plan-sync': (env) => syncFiledIssues(env),
   'outreach-tick': (env, opts) => runOutreach(env, { dry: !!opts?.dryRun }),
 }

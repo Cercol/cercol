@@ -26,6 +26,7 @@ import {
   createGroup, inviteToGroup, removeMember, startWitnessRound, myGroups, pendingInvitations,
   acceptInvitation, declineInvitation, reportData, joinLink, joinInfo, joinByLink,
 } from './groups.js'
+import { runRoutineSummary } from './jobs/summary.js'
 import { createCheckout, stripeWebhook } from './stripe.js'
 import { outreachWebhook, facilitatorDrafts, facilitatorSend } from './jobs/outreach.js'
 import * as admin from './admin.js'
@@ -54,6 +55,8 @@ const ROUTES = [
   { method: 'POST', pattern: /^\/blog$/, handler: (env, m, req) => createPost(env, req), gated: true },
   { method: 'PUT', pattern: /^\/blog\/([^/]+)$/, handler: (env, m, req) => updatePost(env, req, decodeURIComponent(m[1])), gated: true },
   { method: 'PATCH', pattern: /^\/blog\/([^/]+)\/status$/, handler: (env, m, req) => patchStatus(env, req, decodeURIComponent(m[1])), gated: true },
+  // Poked by the daily routine when its run ends; carries no body (jobs/summary.js).
+  { method: 'POST', pattern: /^\/hooks\/routine-summary$/, handler: async (env) => Response.json(await runRoutineSummary(env)), gated: true },
   { method: 'POST', pattern: /^\/events$/, handler: (env, m, req) => recordEvent(env, req), gated: true },
   { method: 'POST', pattern: /^\/blog\/([^/]+)\/view$/, handler: (env, m, req) => incrementView(env, req, decodeURIComponent(m[1])), gated: true },
   { method: 'POST', pattern: /^\/results$/, handler: (env, m, req) => logResult(env, req), gated: true },
