@@ -149,11 +149,11 @@ export default function NewMoonResultsPage() {
         </section>
 
         {/* ── What next: one primary step, the rest quiet (components/NextStep) ── */}
-        <CompareNudge scores={scores} instrument="newMoon" />
+        <InstrumentNudge target="firstQuarter" />
 
         <NextStepGrid>
           {fromTest && !user && <SaveResultCard instrument="newMoon" secondary />}
-          <InstrumentNudge target="firstQuarter" secondary />
+          <CompareNudge scores={scores} instrument="newMoon" secondary />
           <TeamNudge secondary />
         </NextStepGrid>
 
