@@ -21,7 +21,9 @@ const LIMIT_MS = 3000
 const A = 'Miw2LjUsNSwzLDY%3D', B = 'NS41LDQsMyw2LDI%3D'
 
 const pages = [
-  ['/share/R03?r=NS41LDQsMyw2LDI=&i=nm', ['Take the test and compare']],
+  // Since 2026-12-28 (#321) a link carrying ?i= gets the plain invitation
+  // too; the legacy-link check stays to prove sent links still land well.
+  ['/share/R03?r=NS41LDQsMyw2LDI=&i=nm', ['Take the free test']],
   ['/share/R03?r=NS41LDQsMyw2LDI=', ['Take the free test']],
   [`/compare?a=${A}&ai=nm&b=${B}&bi=nm`, ['Two Cèrcol profiles, side by side', 'Who sent this', 'Who it was sent to']],
   ['/blog/history-of-the-big-five-from-allport-to-goldberg/', ['Question 1 of 10', 'Disagree strongly']],
