@@ -182,6 +182,12 @@ describe('daily brief', () => {
     expect(warnings(bad, done)).toHaveLength(4)
     expect(warnings({ pending: true }, done)).toHaveLength(1)
   })
+  it('says so when an article is stored as invalid JSON', () => {
+    const product = { signups: [0, 0], tests: [0, 0], visitors: [0, 0], starts: [0, 0], answeredStarts: [0, 0], topPages: [], takingOff: [], dropOff: [] }
+    const a = actions({ product: { ...product, brokenArticles: ['some-slug'] }, search: {} })
+    expect(a.some((l) => l.includes('some-slug') && l.includes('unreadable'))).toBe(true)
+    expect(actions({ product: { ...product, brokenArticles: [] }, search: {} }).some((l) => l.includes('unreadable'))).toBe(false)
+  })
   it('a CPU p99 over budget is not a warning unless requests were actually killed', () => {
     const hot = { d1: { rowsRead: 1, rowsWritten: 1 }, kv: { write: 1 }, worker: { requests: 1, errors: 0, cpuP99: 85.7, byStatus: [['clientDisconnected', 2]] }, mailCredit: 5 }
     expect(warnings(hot, { decommissioned: true })).toEqual([])

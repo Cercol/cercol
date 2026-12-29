@@ -288,7 +288,13 @@ export async function gatherProduct(db, b) {
         SUM(status='replied') AS replied, SUM(status='bounced') AS bounced,
         SUM(status='complained') AS complained FROM outreach`).bind(...Y).first()
   } catch { /* not yet migrated */ }
-  return { signups, tests, pageViews, visitors, starts, answeredStarts, byInstrument, byLang, topPages, newUsers, witness, top, takingOff, dropOff, starters, finished, totals, outreach }
+  // GET /blog/<slug> splices these three columns in as raw text, so one row
+  // that is not valid JSON answers every reader with a parse error and the
+  // prerender ships the home page in its place. On 2026-12-22 a hand-run
+  // replace() left raw line breaks in one article; it was the page Google
+  // showed most, and nothing said so for seven days.
+  const brokenArticles = (await q(`SELECT slug FROM blog_posts WHERE NOT (json_valid(title) AND json_valid(description) AND json_valid(content))`)).map((r) => r.slug)
+  return { signups, tests, pageViews, visitors, starts, answeredStarts, byInstrument, byLang, topPages, newUsers, witness, top, takingOff, dropOff, starters, finished, totals, outreach, brokenArticles }
 }
 
 /** Latest day Search Console has exported (usually two days behind), and the day before it. */
@@ -608,6 +614,10 @@ export function actions(d, frontendUrl = 'https://cercol.team') {
     const days = se.exportGaps
     const last = days[days.length - 1]
     out.push(`Search Console never exported ${days.length === 1 ? days[0] : `${days.length} days (${days.join(', ')})`} to BigQuery. Google retries for about a week from each date and then gives up, so ${last} is the one still worth saving. Check that billing is active on the Cloud project and that search-console-data-export@system.gserviceaccount.com still has BigQuery Job User on it and Data Editor on the dataset. The days are not lost from Search Console itself, only from the mirror the brief reads.`)
+  }
+
+  if (pr?.brokenArticles?.length) {
+    out.push(`${pr.brokenArticles.length === 1 ? 'An article is' : `${pr.brokenArticles.length} articles are`} unreadable in every language, because the stored JSON is invalid: ${pr.brokenArticles.map(esc).join(', ')}. Readers and the prerender get a parse error. The usual cause is a raw line break written by a SQL replace(); fix the row so json_valid(content) is 1, then let the frontend deploy run.`)
   }
 
   // A wave that failed to compute must not look like a wave with nothing
