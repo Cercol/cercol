@@ -179,7 +179,8 @@ async function main() {
     await waitFor(() => events('cta_click') >= 1 && events('test_start') >= 1, 'cta_click and test_start')
     check('events: cta_click and test_start recorded', true)
 
-    // 2. The result becomes a comparison link.
+    // 2. The result can still be sent to someone, from a quiet tile: since
+    // 2026-12-29 the page's one filled button is the next instrument.
     await clickText(ana, 'main button', en.newMoonResults.compareCta)
     check('result page: one filled button for what comes next', (await ana.evaluate(() => [...document.querySelectorAll('main button')].filter((b) => getComputedStyle(b).backgroundColor === 'rgb(0, 71, 186)').length)) === 1)
     const shareUrl = await waitFor(() => ana.evaluate(() => window.__copied), 'the share link')
@@ -187,33 +188,31 @@ async function main() {
     await waitFor(() => events('share_click', `AND slug = 'result'`) >= 1, 'share_click')
     check('events: share_click recorded', true)
 
-    // 3. A second person opens it, takes the test, sees both, sends it back.
+    // 3. A second person opens it and is invited to the test, plainly: the
+    // compare offer on the share page was retired on 2026-12-28.
     const bo = await person(browser)
     await nav(bo, shareUrl.replace(WEB, ''))
-    await sees(bo, en.share.compareCta)
-    check('share page: invites to compare', (await text(bo)).includes(en.share.compareTagline))
+    await sees(bo, en.share.cta)
+    const shareText = await text(bo)
+    check('share page: the plain invitation, no compare offer', shareText.includes(en.share.tagline) && !shareText.includes(en.share.compareCta))
     const startsBefore = events('test_start')
-    await clickText(bo, 'main a', en.share.compareCta)
+    await clickText(bo, 'main a', en.share.cta)
     await sees(bo, en.newMoon.intro.heading)
+    await waitFor(() => events('share_cta') >= 1, 'share_cta')
+    check('events: share_cta recorded', true)
     await bo.mouse.click(5, 300) // a person is here; the intro is still up
     await sleep(2500)
     check('test_start: not fired while the intro is up', events('test_start') === startsBefore)
     await clickText(bo, 'main button', en.newMoon.intro.cta)
     await waitFor(() => events('test_start') === startsBefore + 1, 'test_start after Begin')
     check('test_start: fired on Begin', true)
-    await answerRest(bo, '6')
-    await sees(bo, en.compare.title)
-    const boText = (await text(bo)).toLowerCase()
-    check('result page: shows both people side by side', boText.includes(`\n${en.compare.you.toLowerCase()}\n`) && boText.includes(`\n${en.compare.them.toLowerCase()}\n`))
-    await clickText(bo, 'main button', en.compare.sendBack)
-    const compareUrl = await waitFor(() => bo.evaluate(() => window.__copied), 'the compare link')
-    check('result page: "Send the comparison back" copies a /compare link', /\/compare\?a=.+&ai=nm&b=.+&bi=nm$/.test(compareUrl), compareUrl)
-    await waitFor(() => events('share_cta') >= 1 && events('share_click', `AND slug = 'compare'`) >= 1, 'share_cta and compare share_click')
-    check('events: share_cta and the compare share_click recorded', true)
-    await nav(ana, compareUrl.replace(WEB, ''))
+
+    // A /compare link sent before the offer was retired still opens.
+    const r = shareUrl.split('r=')[1].split('&')[0]
+    await nav(ana, `/compare?a=${r}&ai=nm&b=${r}&bi=nm`)
     await sees(ana, en.compare.pageTitle)
     const anaText = (await text(ana)).toLowerCase()
-    check('compare page: the first person sees both profiles', anaText.includes(en.compare.sender.toLowerCase()) && anaText.includes(en.compare.receiver.toLowerCase()))
+    check('compare page: a link already sent still shows both profiles', anaText.includes(en.compare.sender.toLowerCase()) && anaText.includes(en.compare.receiver.toLowerCase()))
 
     // The finisher is pointed at the team product, and a signed-out visitor
     // who follows it is told what a team gets before being asked to sign in.
