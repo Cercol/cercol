@@ -159,11 +159,11 @@ export default function FirstQuarterResultsPage() {
         )}
 
         {/* ── What next: one primary step, the rest quiet (components/NextStep) ── */}
-        <CompareNudge scores={domains} instrument="firstQuarter" />
+        <InstrumentNudge target="fullMoon" />
 
         <NextStepGrid>
           {fromTest && !user && <SaveResultCard instrument="firstQuarter" secondary />}
-          <InstrumentNudge target="fullMoon" secondary />
+          <CompareNudge scores={domains} instrument="firstQuarter" secondary />
           <TeamNudge secondary />
         </NextStepGrid>
 
