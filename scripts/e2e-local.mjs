@@ -214,11 +214,9 @@ async function main() {
     const anaText = (await text(ana)).toLowerCase()
     check('compare page: a link already sent still shows both profiles', anaText.includes(en.compare.sender.toLowerCase()) && anaText.includes(en.compare.receiver.toLowerCase()))
 
-    // The finisher is pointed at the team product, and a signed-out visitor
-    // who follows it is told what a team gets before being asked to sign in.
-    await nav(ana, '/new-moon/results?r=' + shareUrl.split('r=')[1].split('&')[0])
-    await sees(ana, en.nudge.team.cta)
-    check('result page: points a finisher at the team product', true)
+    // A signed-out visitor to the team product is told what a team gets
+    // before being asked to sign in. (The result-page tile that pointed
+    // here was retired on 2026-12-31.)
     const fay = await person(browser)
     await nav(fay, '/groups')
     await sees(fay, en.groupsIntro.cta)
