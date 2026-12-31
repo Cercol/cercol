@@ -28,7 +28,6 @@ import { DimensionRow, FacetAccordion, ReportPageHeader, RoleCard, RadarDataCard
 import InstrumentNudge from '../components/InstrumentNudge'
 import CompareNudge from '../components/CompareNudge'
 import { NextStepGrid } from '../components/NextStep'
-import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 import { answeredIn } from '../data/instrument-variants'
 
@@ -164,7 +163,6 @@ export default function FirstQuarterResultsPage() {
         <NextStepGrid>
           {fromTest && !user && <SaveResultCard instrument="firstQuarter" secondary />}
           <CompareNudge scores={domains} instrument="firstQuarter" secondary />
-          <TeamNudge secondary />
         </NextStepGrid>
 
         <div>
