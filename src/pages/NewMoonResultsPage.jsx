@@ -24,7 +24,6 @@ import { DimensionRow, ReportPageHeader, RadarDataCard, MethodologyNote, Compare
 import InstrumentNudge from '../components/InstrumentNudge'
 import CompareNudge from '../components/CompareNudge'
 import { NextStepGrid } from '../components/NextStep'
-import TeamNudge from '../components/TeamNudge'
 import SaveResultCard from '../components/SaveResultCard'
 
 
@@ -154,7 +153,6 @@ export default function NewMoonResultsPage() {
         <NextStepGrid>
           {fromTest && !user && <SaveResultCard instrument="newMoon" secondary />}
           <CompareNudge scores={scores} instrument="newMoon" secondary />
-          <TeamNudge secondary />
         </NextStepGrid>
 
         <div>
