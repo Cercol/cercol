@@ -1525,6 +1525,7 @@
   "blog.minRead": "{{mins}} min read",
   "blog.articleError": "Could not load article. Please try again later.",
   "blog.readMore": "Read →",
+  "blog.scoresOffer": "See your own five scores in a free 2-minute test.",
   "blog.cat.all": "All",
   "blog.cat.dimensions": "Dimensions",
   "blog.cat.science": "Science",
