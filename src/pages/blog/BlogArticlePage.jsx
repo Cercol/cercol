@@ -15,6 +15,7 @@ import { LOCALIZED_PATHS } from '../../lib/navigation'
 import { DisplayHeading } from '../../components/ui'
 import { BRAND_BLUE_GRADIENT } from '../../design/gradients'
 import { buildFaqSchema } from '../../utils/faq-schema'
+import { withScoresOffer } from '../../lib/scoresOffer'
 
 // Configure marked with custom renderers once at module load time
 marked.use({
@@ -501,8 +502,15 @@ export default function BlogArticlePage() {
     // earlier appendChild-based code introduced.
     const metaDesc = document.querySelector('meta[name="description"]')
     const prevDesc = metaDesc?.getAttribute('content') ?? null
-    if (description && metaDesc) {
-      metaDesc.setAttribute('content', description)
+    // The sentence must be in the page's language, which can lag
+    // i18n.language by one render, so resolve it against urlLang directly.
+    const metaDescription = withScoresOffer(
+      description,
+      slug,
+      i18n.getFixedT(urlLang)('blog.scoresOffer')
+    )
+    if (metaDescription && metaDesc) {
+      metaDesc.setAttribute('content', metaDescription)
     }
 
     // Open Graph tags. Earlier code did `meta[attr] = key` which sets a

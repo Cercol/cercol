@@ -1525,6 +1525,7 @@
   "blog.minRead": "{{mins}} min de lectura",
   "blog.articleError": "No s'ha pogut carregar l'article. Torna-ho a intentar més tard.",
   "blog.readMore": "Llegir →",
+  "blog.scoresOffer": "Mira les teues cinc puntuacions en un test gratuït de 2 minuts.",
   "blog.cat.all": "Tots",
   "blog.cat.dimensions": "Dimensions",
   "blog.cat.science": "Ciència",
