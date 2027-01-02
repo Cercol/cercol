@@ -11,7 +11,9 @@
  * item with that answer kept (utils/first-answer.js). A button asks the
  * reader to decide to take a test; a question only asks them to answer. The
  * plain link stays under it, for the reader who would rather start from the
- * top and for crawlers.
+ * top and for crawlers. Since 2027-01-02 the end-of-article card asks the
+ * same way; only facet cards, whose promise New Moon cannot keep, keep the
+ * button to First Quarter.
  *
  * Until 2026-12-15 the end card went to First Quarter, on the hypothesis that
  * a reader who finished the article would commit to sixty items. The clicks
@@ -192,7 +194,7 @@ export default function BlogTestCTA({ slug, lang = 'en', category, compact = fal
   // split exists to answer.
   const navigate = useNavigate()
   const loc = LOCALES[l]
-  const asks = compact && !deep
+  const asks = !deep
   const handleAnswer = (value) => {
     saveFirstAnswer(value)
     handleClick()

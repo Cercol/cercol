@@ -38,9 +38,19 @@ describe('BlogTestCTA', () => {
     expect(out).toContain('href="/ca/new-moon"')
   })
 
-  it('asks nothing on the end card or on a facet card', () => {
-    expect(html('en')).not.toContain('<button')
+  it('asks the first item on the end card too, and keeps the plain and sample links', () => {
+    // G8 (2027-01-02): the end-of-article card asks the same first question
+    // as the early card, in place of its filled button.
+    const out = html('en')
+    expect(out).toContain('Question 1 of 10')
+    expect(out.match(/<button/g)).toHaveLength(7)
+    expect(out).toContain('Start the free test')
+    expect(out).toContain('href="/sample"')
+  })
+
+  it('asks nothing on a facet card', () => {
     expect(htmlWith({ lang: 'en', compact: true, slug: 'what-is-a-facet-in-personality-psychology' })).not.toContain('<button')
+    expect(htmlWith({ lang: 'en', slug: 'what-is-a-facet-in-personality-psychology' })).not.toContain('<button')
   })
 
   it('sends the end-of-article card to the two-minute test too', () => {
